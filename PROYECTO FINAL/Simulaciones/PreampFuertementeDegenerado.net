@@ -3,12 +3,12 @@
 Q4 N003 N005 N002 0 2N2222
 V3 N003 0 9
 Rmic N006 N007 1.5k
-V2 N007 0 SINE(3 5m 1k) AC 1
+V2 N007 0 SINE(3 {A} 1k) AC 1
 Cin P001 N006 2.2µ
 R1 N001 0 470k
 M1 N005 N001 0 0 2N7000
-Rin N001 P001 10k
-RE N002 0 150
+Rin N001 P001 33k
+RE N002 0 470
 RD2 N004 N005 1k
 RD1 N003 N004 1k
 Cboot N002 N004 100µ
@@ -26,5 +26,6 @@ Rfb N002 N001 470k
 .tran 0 15m 5m 1u
 * .ac dec 50 10 100k
 .step param a list 2m 5m 10m 20m
+.four 1k V(vout)
 .backanno
 .end

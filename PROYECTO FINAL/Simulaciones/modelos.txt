@@ -19,7 +19,7 @@
 + CJC=1.0962e-10 VJC=0.731968 MJC=0.23 XCJC=0.799902 FC=0.799995
 + CJS=0 VJS=0.75 MJS=0.5 TR=1e-07 PTF=0 KF=0 AF=1)   
 
-.model 2N7000 NMOS(Vto=1.5 Rd=1.5 Ron=1.8 Qg=3n Cgs=25p Cgd=15p)   
+.model 2N7000 VDMOS(Rg=3 Vto=2.1 Rd=0.8 Rs=0.3 Rb=0.2 Kp=0.25 lambda=0.01 Cgdmax=20p Cgdmin=3p Cgs=25p Cjo=15p Is=1p mfg=ON_Semi Vds=60 Ron=1.8 Qg=1.5n)
 
 .MODEL 2N3904_custom NPN (
 + IS=6.734F XTI=3 EG=1.11 VAF=74.03 BF=173 NE=1.259
