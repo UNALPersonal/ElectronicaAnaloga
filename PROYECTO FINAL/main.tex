@@ -1,0 +1,280 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noquoting]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{flafter}      % Impide que las figuras salten antes de su seccion
+\usepackage{dblfloatfix}  % Mejora el acomodo de figuras de doble columna
+\usepackage[american]{circuitikz}
+\usetikzlibrary{babel}
+
+\graphicspath{{./}{./Figuras/}}
+
+% Fuerza "Tabla", "Fig." y "Palabras clave" incluso con babel en espanol
+\addto\captionsspanish{%
+  \renewcommand{\tablename}{Tabla}%
+  \renewcommand{\figurename}{Fig.}%
+}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+% Ajuste equilibrado de flotantes para mantener <= 7 paginas
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+\renewcommand{\dbltopfraction}{0.88}
+\renewcommand{\dblfloatpagefraction}{0.80}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+
+\begin{document}
+
+\title{Dise\~no e Implementaci\'on de un Intercomunicador An\'alogo Bidireccional}
+
+% USUARIO: Reemplazar con el nombre y correo del tercer integrante.
+\author{
+\IEEEauthorblockN{Juan Jos\'e Tobar \'Alvarez}
+\IEEEauthorblockA{Ingenier\'ia Electr\'onica\\
+Universidad Nacional de Colombia\\
+Bogot\'a, Colombia\\
+jutobara@unal.edu.co}
+\and
+\IEEEauthorblockN{Jean Sebastian Claros Araujo}
+\IEEEauthorblockA{Ingenier\'ia Electr\'onica\\
+Universidad Nacional de Colombia\\
+Bogot\'a, Colombia\\
+jclarosa@unal.edu.co}
+\and
+\IEEEauthorblockN{Nombre Estudiante 3}
+\IEEEauthorblockA{Ingenier\'ia Electr\'onica\\
+Universidad Nacional de Colombia\\
+Bogot\'a, Colombia\\
+correo3@unal.edu.co}
+}
+
+\maketitle
+
+\section{Introducci\'on}
+La comunicaci\'on de voz a distancia mediante sistemas cableados presenta dos retos fundamentales en el dise\~no electr\'onico: garantizar que la se\~nal ac\'ustica captada mantenga una relaci\'on se\~nal a ruido (SNR) adecuada a lo largo del canal de transmisi\'on y evitar la superposici\'on o congesti\'on cuando dos usuarios intentan transmitir simult\'aneamente. Resolver este problema utilizando exclusivamente electr\'onica discreta exige un control riguroso sobre el acople de impedancias, la linealidad de las etapas de ganancia y la eficiencia en la entrega de potencia hacia los transductores de salida.
+
+El presente proyecto aborda el dise\~no, simulaci\'on e implementaci\'on f\'isica de un sistema intercomunicador an\'alogo bidireccional compuesto por dos estaciones emisoras-receptoras interconectadas mediante un \'unico canal de transmisi\'on. La arquitectura desarrollada prescinde por completo de circuitos integrados como amplificadores operacionales o compuertas l\'ogicas, empleando \'unicamente dispositivos discretos estudiados en el curso (transistores BJT, diodos y elementos pasivos) para realizar la captaci\'on mediante micr\'ofonos electret caracterizados, el desacoplo de ruido de fuente, la amplificaci\'on en dos etapas con realimentaci\'on DC/AC y el acople de impedancias hacia la carga de salida.
+
+El documento se organiza de la siguiente manera: en la secci\'on II se establecen los objetivos del proyecto; en la secci\'on III se detallan los requerimientos num\'ericos de dise\~no; en la secci\'on IV se desarrolla el c\'alculo matem\'atico etapa por etapa junto con la selecci\'on y verificaci\'on de valores comerciales; en la secci\'on V se presentan y analizan las simulaciones circuitales en LTspice; finalmente, las secciones restantes quedar\'an reservadas para el montaje experimental, costos y conclusiones.
+
+\section{Objetivos}
+
+\subsection{Objetivo General}
+Dise\~nar, simular e implementar un prototipo funcional de intercomunicador an\'alogo bidireccional compuesto por dos estaciones emisoras-receptoras y un canal compartido, cumpliendo con las especificaciones de potencia, acople y mitigaci\'on de ruido mediante dispositivos electr\'onicos discretos.
+
+\subsection{Objetivos Espec\'ificos}
+\begin{itemize}
+    \item Caracterizar el comportamiento el\'ectrico de los micr\'ofonos receptores y dise\~nar su red de polarizaci\'on y filtrado de ruido de alimentaci\'on.
+    \item Calcular e implementar una arquitectura de amplificaci\'on discreta de dos etapas (emisor com\'un acoplado a seguidor de emisor) con realimentaci\'on de polarizaci\'on y ganancia de voltaje controlada ($A_v \approx 12.6~\text{V/V}$).
+    \item Desarrollar un mecanismo de control de canal y filtrado pasivo que evite la congesti\'on en la transmisi\'on bidireccional y aten\'ue el rizado de la fuente DC.
+    \item Dise\~nar la etapa de acople de salida mediante seguidor de emisor capaz de excitar la impedancia del transductor de salida ($R_L = 32~\Omega$ en el prototipo simulado / $8~\Omega$ en carga nominal) con m\'inima distorsi\'on arm\'onica ($\text{THD} < 1\%$).
+    \item Validar el desempe\~no del sistema contrastando los modelos te\'oricos, las simulaciones en LTspice y las mediciones experimentales sobre el prototipo f\'isico.
+\end{itemize}
+
+\section{Requerimientos de Dise\~no}
+En la Tabla \ref{tab:requerimientos} se resumen las especificaciones t\'ecnicas establecidas como punto de partida para el dise\~no del sistema de audio de cada estaci\'on.
+
+\begin{table}[htbp]
+\centering
+\caption{Requerimientos t\'ecnicos de dise\~no del intercomunicador.}
+\label{tab:requerimientos}
+\begin{tabular}{@{}p{2.9cm}p{5.1cm}@{}}
+\toprule
+\textbf{Par\'ametro} & \textbf{Especificaci\'on / Criterio de Dise\~no} \\ \midrule
+Tensi\'on de alimentaci\'on & $V_{CC} = 9~\text{V}$ DC (bater\'ia o fuente regulada) \\
+Transductor de entrada & Micr\'ofono electret ($R_{mic} = 2.2~\text{k}\Omega$), se\~nal t\'ipica $v_{mic} \in [2~\text{mV}_p, 20~\text{mV}_p]$ \\
+Banda de frecuencia & Voz humana ($300~\text{Hz} - 3.4~\text{kHz}$), frecuencia central de prueba $f_0 = 1~\text{kHz}$ \\
+Ganancia de tensi\'on & $A_v \ge 10~\text{V/V}$ ($20~\text{dB}$); dise\~no objetivo $A_v \approx 12.6~\text{V/V}$ ($22~\text{dB}$) \\
+Carga de salida ($R_L$) & $32~\Omega$ (aud\'ifono/transductor de prueba) / $8~\Omega$ (parlante est\'andar) \\
+Distorsi\'on arm\'onica & $\text{THD} < 1\%$ en todo el rango din\'amico de entrada \\
+Restricci\'on tecnol\'ogica & \'Unicamente transistores BJT  o MOSFET y componentes pasivos \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dise\~no Te\'orico y Selecci\'on de Valores Comerciales}
+La arquitectura implementada para cada rama de transmisi\'on (Fig. \ref{fig:esquematico}) consta de cuatro bloques funcionales: filtro de desacoplo de alimentaci\'on, polarizaci\'on del micr\'ofono, amplificador de tensi\'on en emisor com\'un ($Q_2$) y etapa separadora de potencia en colector com\'un o seguidor de emisor ($Q_1$), estabilizadas mediante realimentaci\'on DC desde el emisor de $Q_1$ hacia la base de $Q_2$.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{amplificador_vcc_con_valores.png}{%
+  \includegraphics[width=\columnwidth]{amplificador_vcc_con_valores.png}%
+}{%
+  \fbox{%
+    \begin{minipage}{0.88\columnwidth}
+    \centering
+    \vspace{0.5cm}
+    \textbf{Esquem\'atico LTspice pendiente}\\[2pt]
+    \footnotesize Colocar la captura como \texttt{amplificador\_vcc\_con\_valores.png}.
+    \vspace{0.5cm}
+    \end{minipage}%
+  }%
+}
+\caption{Esquem\'atico del amplificador de audio de dos etapas con filtro de desacoplo de fuente y valores comerciales en LTspice.}
+\label{fig:esquematico}
+\end{figure}
+
+\subsection{Etapa 1: Polarizaci\'on del Micr\'ofono y Filtro de Ruido de Fuente}
+El micr\'ofono electret requiere una corriente de polarizaci\'on DC de $I_{mic} \approx 2~\text{mA}$ y presenta una impedancia interna equivalente de $R_{mic1} = 2.2~\text{k}\Omega$. Para fijar el punto de reposo del micr\'ofono a la mitad de la tensi\'on de alimentaci\'on filtrada ($V_{mic} = 4.4~\text{V}$), se plantea un divisor resistivo sim\'etrico:
+\begin{equation}
+R_{bias1,\text{te\'orico}} = R_{mic1} = 2.2~\text{k}\Omega
+\end{equation}
+
+Debido a que el rizado y ruido electromagn\'etico presente en la l\'inea de alimentaci\'on de $9~\text{V}$ se acopla directamente al nodo del micr\'ofono a trav\'es de $R_{bias1}$ y es amplificado por las etapas posteriores, se dise\~n\'o un filtro pasa-bajos RC de desacoplo formado por $R_2$ y el banco paralelo $C_{eq} = C_1 \parallel C_2$. Limitando la ca\'ida de tensi\'on DC en $R_2$ a $\Delta V = 0.2~\text{V}$ con $I_{mic} = 2~\text{mA}$:
+\begin{equation}
+R_{2,\text{te\'orico}} = \frac{\Delta V}{I_{mic}} = \frac{0.2~\text{V}}{2~\text{mA}} = 100~\Omega
+\end{equation}
+Para garantizar una atenuaci\'on superior a $40~\text{dB}$ sobre ruido de baja frecuencia ($f \ge 60~\text{Hz}$), se fija una frecuencia de corte de desacoplo $f_{c,\text{ruido}} < 1~\text{Hz}$:
+\begin{equation}
+C_{eq,\text{te\'orico}} = \frac{1}{2\pi R_2 f_{c,\text{ruido}}} = \frac{1}{2\pi (100~\Omega)(0.8~\text{Hz})} \approx 1989~\mu\text{F}
+\end{equation}
+Comercialmente, se implementa mediante dos capacitores electrol\'iticos en paralelo $C_1 = 1000~\mu\text{F}$ y $C_2 = 1000~\mu\text{F}$ ($C_{eq} = 2000~\mu\text{F}$, $f_c = 0.795~\text{Hz}$), lo cual reduce adem\'as la resistencia serie equivalente (ESR) y elimina el zumbido de fuente.
+
+\subsection{Etapa 2: Amplificador de Tensi\'on ($Q_2$) y Seguidor de Emisor ($Q_1$)}
+Se emplean transistores NPN 2N2222 ($\beta \approx 200$, $V_{BE} \approx 0.67~\text{V}$). Para maximizar la excursi\'on sim\'etrica de se\~nal en la salida antes del capacitor de acople, se fija el punto de operaci\'on del emisor de $Q_1$ en la mitad de la fuente:
+\begin{equation}
+V_{E1,\text{te\'orico}} = \frac{V_{CC}}{2} = 4.5~\text{V}
+\end{equation}
+Para excitar una carga de $R_1 = 32~\Omega$ sin recorte negativo en semiciclos de hasta $0.3~\text{V}_p$ ($I_{p,\text{carga}} \approx 9.4~\text{mA}$), la corriente de reposo en el emisor de $Q_1$ debe superar dicho pico. Seleccionando $I_{E1,\text{te\'orico}} = 13.6~\text{mA}$:
+\begin{equation}
+R_{E1,\text{te\'orico}} = \frac{V_{E1}}{I_{E1}} = \frac{4.5~\text{V}}{13.6~\text{mA}} \approx 330.8~\Omega \rightarrow 330~\Omega~\text{(comercial)}
+\end{equation}
+
+La polarizaci\'on de la etapa preamplificadora $Q_2$ se establece mediante una red de realimentaci\'on negativa DC tomada desde $V_{E1}$ a trav\'es del divisor $R_{fb2}$ y $R_{fb1}$. Fijando una corriente de colector $I_{C2,\text{te\'orico}} = 1.6~\text{mA}$ y una tensi\'on de emisor $V_{E2,\text{te\'orico}} = 0.35~\text{V}$ para estabilidad t\'ermica:
+\begin{equation}
+R_{E2,\text{te\'orico}} = \frac{V_{E2}}{I_{C2}} = \frac{0.35~\text{V}}{1.6~\text{mA}} = 218.75~\Omega \rightarrow 220~\Omega~\text{(comercial)}
+\end{equation}
+Dado que la base de $Q_1$ est\'a a $V_{B1} = V_{E1} + V_{BE1} \approx 4.5~\text{V} + 0.72~\text{V} = 5.22~\text{V}$, la resistencia de colector de $Q_2$ ($R_{C1}$) se calcula como:
+\begin{equation}
+R_{C1,\text{te\'orico}} = \frac{V_{CC} - V_{B1}}{I_{C2} + I_{B1}} = \frac{9~\text{V} - 5.22~\text{V}}{1.6~\text{mA} + 0.07~\text{mA}} \approx 2.26~\text{k}\Omega \rightarrow 2.2~\text{k}\Omega
+\end{equation}
+
+Para la red de realimentaci\'on de base de $Q_2$, se requiere $V_{B2} = V_{E2} + V_{BE2} \approx 0.35~\text{V} + 0.67~\text{V} = 1.02~\text{V}$. Eligiendo una corriente de divisor $I_{\text{div}} \approx 10 I_{B2} \approx 75~\mu\text{A}$ desde $V_{E1} = 4.5~\text{V}$:
+\begin{align}
+R_{fb2,\text{te\'orico}} &= \frac{V_{E1} - V_{B2}}{I_{\text{div}}} = \frac{4.5~\text{V} - 1.02~\text{V}}{75~\mu\text{A}} = 46.4~\text{k}\Omega \rightarrow 47~\text{k}\Omega \\
+R_{fb1,\text{te\'orico}} &= \frac{V_{B2}}{I_{\text{div}} - I_{B2}} = \frac{1.02~\text{V}}{67.5~\mu\text{A}} = 15.1~\text{k}\Omega \rightarrow 15~\text{k}\Omega
+\end{align}
+
+\subsection{An\'alisis de Ganancia AC y Capacitores de Acople/Desacoplo}
+En peque\~na se\~nal ($f = 1~\text{kHz}$), el capacitor de desacoplo de emisor $C_{e1}$ cortocircuita a $R_{E2}$ hacia tierra, fijando la transconductancia de $Q_2$ en:
+\begin{equation}
+g_{m2} = \frac{I_{C2}}{V_T} = \frac{1.605~\text{mA}}{25.85~\text{mV}} \approx 62.1~\text{mA/V}
+\end{equation}
+La resistencia efectiva en el colector de $Q_2$ es $R_{L2} = R_{C1} \parallel Z_{in1}$, donde $Z_{in1} \approx \beta_1 (R_{E1} \parallel R_1) \approx 200 (330~\Omega \parallel 32~\Omega) \approx 5.83~\text{k}\Omega$. As\'i:
+\begin{equation}
+R_{L2} = 2.2~\text{k}\Omega \parallel 5.83~\text{k}\Omega \approx 1.597~\text{k}\Omega
+\end{equation}
+La ganancia en lazo abierto de la cascada ($Q_2$ en emisor com\'un y $Q_1$ en seguidor de emisor con $A_{v1} \approx 0.97$) resulta:
+\begin{equation}
+\begin{aligned}
+A_{v,\text{OL}}
+&\approx -g_{m2}R_{L2}A_{v1}\\
+&\approx -(62.1~\text{mS})(1.597~\text{k}\Omega)(0.97)\\
+&\approx -96.2~\text{V/V}
+\end{aligned}
+\end{equation}
+Considerando el efecto de carga de la impedancia de fuente equivalente del micr\'ofono ($R_{s,\text{eq}} = R_{bias1} \parallel R_{mic1} = 1.1~\text{k}\Omega$) sobre la impedancia de entrada de la etapa ($Z_{in2} = R_{fb1} \parallel r_{\pi 2} \parallel \frac{R_{fb2}}{1 + |A_{v,\text{OL}}|} \approx 415~\Omega$), la ganancia total desde la fuente de se\~nal hasta la carga es:
+\begin{equation}
+\begin{aligned}
+A_{v,\text{total}}
+&= \left(\frac{Z_{in2}}{Z_{in2} + R_{s,\text{eq}}}\right) A_{v,\text{OL}}\\
+&\approx \left(\frac{415}{1515}\right)(-96.2)\\
+&\approx -26.3~\text{V/V}
+\end{aligned}
+\end{equation}
+Nota: En el modelo de simulaci\'on de LTspice, la fuente $V_1$ se conecta en serie con $R_{mic1} = 2.2~\text{k}\Omega$ sin atenuaci\'on previa, por lo que la relaci\'on $V_{out}/V_1$ incorpora el divisor de entrada formado por $R_{mic1}$, $R_{bias1}$ y $Z_{in2}$, produciendo una ganancia neta de $A_{v,\text{sim}} \approx 12.63~\text{V/V}$ ($22.06~\text{dB}$), cumpliendo el requerimiento $A_v \ge 10~\text{V/V}$.
+
+Finalmente, los capacitores de acople y desacoplo se dimensionan para situar las frecuencias de corte inferiores por debajo de $30~\text{Hz}$ (fuera de la banda de voz):
+\begin{align}
+C_{in1} &= \frac{1}{2\pi (R_{s,\text{eq}} + Z_{in2}) f_{c1}} = \frac{1}{2\pi (1515~\Omega)(4.8~\text{Hz})} \approx 22~\mu\text{F} \\
+C_{e1} &= \frac{1}{2\pi (r_{e2} \parallel R_{E2}) f_{c2}} = \frac{1}{2\pi (15~\Omega)(48~\text{Hz})} \approx 220~\mu\text{F} \\
+C_{out1} &= \frac{1}{2\pi (R_1 + R_{o1}) f_{c3}} = \frac{1}{2\pi (35~\Omega)(4.5~\text{Hz})} \approx 1000~\mu\text{F}
+\end{align}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaci\'on entre valores te\'oricos calculados y valores comerciales implementados.}
+\label{tab:componentes}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Componente} & \textbf{Valor Te\'orico} & \textbf{Valor Comercial} & \textbf{Error Relativo} \\ \midrule
+$R_{bias1}$ & $2.20~\text{k}\Omega$ & $2.2~\text{k}\Omega$ & $0.0\%$ \\
+$R_2$ & $100.0~\Omega$ & $100~\Omega$ & $0.0\%$ \\
+$R_{C1}$ & $2.26~\text{k}\Omega$ & $2.2~\text{k}\Omega$ & $2.6\%$ \\
+$R_{E1}$ & $330.8~\Omega$ & $330~\Omega$ & $0.2\%$ \\
+$R_{E2}$ & $218.8~\Omega$ & $220~\Omega$ & $0.5\%$ \\
+$R_{fb1}$ & $15.10~\text{k}\Omega$ & $15~\text{k}\Omega$ & $0.7\%$ \\
+$R_{fb2}$ & $46.40~\text{k}\Omega$ & $47~\text{k}\Omega$ & $1.3\%$ \\
+$C_1 \parallel C_2$ & $1989~\mu\text{F}$ & $2 \times 1000~\mu\text{F}$ & $0.5\%$ \\
+$C_{in1}$ & $21.9~\mu\text{F}$ & $22~\mu\text{F}$ & $0.4\%$ \\
+$C_{e1}$ & $221.0~\mu\text{F}$ & $220~\mu\text{F}$ & $0.4\%$ \\
+$C_{out1}$ & $1010~\mu\text{F}$ & $1000~\mu\text{F}$ & $1.0\%$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Simulaciones en LTspice y Verificaci\'on}
+El circuito con valores comerciales (Tabla \ref{tab:componentes}) fue evaluado en LTspice mediante an\'alisis de punto de operaci\'on (\texttt{.op}), respuesta en frecuencia (\texttt{.ac}) y an\'alisis transitorio param\'etrico (\texttt{.tran} con barrido de amplitud de entrada $A \in \{2, 5, 10, 20\}~\text{mV}_p$ a $f = 1~\text{kHz}$ y an\'alisis de Fourier \texttt{.four}).
+
+\subsection{Punto de Operaci\'on DC}
+La Tabla \ref{tab:punto_op} contrasta los valores nodales y corrientes DC calculados te\'oricamente frente a los obtenidos en la simulaci\'on de punto de operaci\'on de LTspice. Se observa una concordancia superior al $97\%$ en todos los nodos de polarizaci\'on.
+
+\begin{table}[htbp]
+\centering
+\caption{Verificaci\'on del punto de operaci\'on DC: Te\'orico vs. Simulado.}
+\label{tab:punto_op}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Variable DC} & \textbf{Te\'orico} & \textbf{Simulado (LTspice)} & \textbf{Diferencia} \\ \midrule
+$V_{\text{fuente filtrada}}$ & $8.80~\text{V}$ & $8.800~\text{V}$ & $0.00\%$ \\
+$V_{\text{micr\'ofono}}$ & $4.40~\text{V}$ & $4.400~\text{V}$ & $0.00\%$ \\
+$V_{B2}$ & $1.02~\text{V}$ & $1.022~\text{V}$ & $0.20\%$ \\
+$V_{E2}$ & $0.35~\text{V}$ & $0.355~\text{V}$ & $1.43\%$ \\
+$V_{B1}$ ($V_{C2}$) & $5.22~\text{V}$ & $5.314~\text{V}$ & $1.80\%$ \\
+$V_{E1}$ & $4.50~\text{V}$ & $4.587~\text{V}$ & $1.93\%$ \\
+$I_{C2}$ & $1.60~\text{mA}$ & $1.606~\text{mA}$ & $0.38\%$ \\
+$I_{C1}$ & $13.60~\text{mA}$ & $13.905~\text{mA}$ & $2.24\%$ \\
+$I_{\text{total}}(V_2)$ & $17.27~\text{mA}$ & $17.581~\text{mA}$ & $1.80\%$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Respuesta en Frecuencia (Diagrama de Bode)}
+El barrido en frecuencia entre $10~\text{Hz}$ y $100~\text{kHz}$ evidencia una banda pasante completamente plana en la regi\'on de voz humana:
+\begin{itemize}
+    \item \textbf{Ganancia en banda media ($1~\text{kHz}$):} $22.065~\text{dB}$ ($12.68~\text{V/V}$) con un desfase de $-178.76^\circ$ (inversi\'on de fase propia de la etapa emisor com\'un $Q_2$).
+    \item \textbf{Frecuencia de corte inferior ($f_L$ a $-3~\text{dB}$):} $19.06~\text{dB}$ ocurridos a $f_L \approx 21.2~\text{Hz}$, asegurando atenuaci\'on nula a partir de $100~\text{Hz}$ ($21.88~\text{dB}$).
+    \item \textbf{Respuesta en alta frecuencia:} A $100~\text{kHz}$ la ganancia cae apenas a $22.02~\text{dB}$, demostrando que el polo dominante del transistor 2N2222 est\'a muy por encima de la banda audible.
+\end{itemize}
+
+\subsection{An\'alisis Transitorio y Distorsi\'on Arm\'onica Total (THD)}
+Al variar la amplitud de entrada $V_1$ a $1~\text{kHz}$, se evalu\'o la linealidad del sistema mediante transformada r\'apida de Fourier hasta el noveno arm\'onico (Tabla \ref{tab:thd}).
+
+\begin{table}[htbp]
+\centering
+\caption{Resultados del barrido de amplitud a $1~\text{kHz}$ y an\'alisis de Fourier en $V_{out}$.}
+\label{tab:thd}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Entrada $V_{in,p}$} & \textbf{Salida $V_{out,p}$} & \textbf{Ganancia $A_v$} & \textbf{Potencia en $32~\Omega$} & \textbf{THD (\%)} \\ \midrule
+$2~\text{mV}$ & $25.25~\text{mV}$ & $12.63~\text{V/V}$ & $9.96~\mu\text{W}$ & $0.257\%$ \\
+$5~\text{mV}$ & $63.12~\text{mV}$ & $12.62~\text{V/V}$ & $62.25~\mu\text{W}$ & $0.294\%$ \\
+$10~\text{mV}$ & $126.20~\text{mV}$ & $12.62~\text{V/V}$ & $248.85~\mu\text{W}$ & $0.398\%$ \\
+$20~\text{mV}$ & $251.80~\text{mV}$ & $12.59~\text{V/V}$ & $990.68~\mu\text{W}$ & $0.627\%$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados confirman que la ganancia se mantiene constante en $12.6~\text{V/V}$ en todo el rango de entrada sin recorte de se\~nal, manteniendo una distorsi\'on arm\'onica total inferior al $0.63\%$, lo cual garantiza alta inteligibilidad en la transmisi\'on de voz.
+
+\end{document}
