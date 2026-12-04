@@ -1,0 +1,561 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[letterpaper, margin=1.65cm, columnsep=0.6cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\setlist[itemize]{label=-, leftmargin=1.2em, itemsep=2pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=2pt, topsep=3pt}
+
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, calc, babel}
+\usepackage[american]{circuitikz}
+\ctikzset{bipoles/length=1.15cm}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{hyperref}
+
+\definecolor{ieeeblue}{HTML}{1E3A5F}
+\definecolor{slategray}{HTML}{475569}
+\definecolor{softbg}{HTML}{F8FAFC}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=ieeeblue,
+  citecolor=ieeeblue,
+  urlcolor=ieeeblue,
+  pdftitle={Intercomunicador Analogo Bidireccional: Diseno Discreto con Transistores BJT},
+  pdfauthor={Juan Jose Tobar Alvarez, David Alejandro Montes Rodriguez, Jean Sebastian Claros Araujo}
+}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-2.2ex \@plus -0.5ex \@minus -0.2ex}%
+  {1.0ex \@plus 0.2ex}%
+  {\normalfont\normalsize\bfseries\centering\color{ieeeblue}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-1.6ex \@plus -0.4ex \@minus -0.2ex}%
+  {0.6ex \@plus 0.2ex}%
+  {\normalfont\small\bfseries\itshape\color{black}}}
+\makeatother
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+
+\begin{document}
+
+\twocolumn[
+  \begin{center}
+    {\Large\bfseries\color{ieeeblue} Intercomunicador Análogo Bidireccional: Diseño Discreto con Transistores BJT, Validación en LTspice e Implementación en PCB\par}
+    \vspace{0.6em}
+    {\normalsize Juan José Tobar Álvarez, David Alejandro Montes Rodríguez y Jean Sebastian Claros Araujo\par}
+    \vspace{0.25em}
+    {\small\itshape\color{slategray}
+    Universidad Nacional de Colombia -- Facultad de Ingeniería\\
+    Departamento de Ingeniería Eléctrica y Electrónica -- Electrónica Análoga I (2026-II)\\
+    Bogotá, D.C., Colombia -- 3 de diciembre de 2026\\
+    Correos: jutobara@unal.edu.co, dmontesr@unal.edu.co, jclarosa@unal.edu.co\par}
+    \vspace{0.7em}
+    \noindent\rule{\textwidth}{1.2pt}
+  \end{center}
+  \vspace{0.3em}
+]
+
+\noindent\textbf{\textit{Resumen---}}\small Este informe presenta el diseño analítico, la simulación en LTspice, la caracterización experimental y la migración hacia tarjeta de circuito impreso (PCB) de un intercomunicador análogo bidireccional. Cada canal de audio se implementa exclusivamente con componentes discretos y dos transistores bipolares de unión (BJT) 2N2222 alimentados con fuente única regulada de $9\text{ V}$. La arquitectura combina un filtro RC de aislamiento para la polarización de un micrófono electret ($R_2 = 100\,\Omega$, $C_2 = 1000\,\mu\text{F}$, $f_c = 1.59\text{ Hz}$), una etapa preamplificadora en emisor común ($Q_2$) y una etapa de salida en seguidor de emisor ($Q_1$) acoplada a una carga nominal de $32\,\Omega$, estabilizadas por una red de realimentación negativa ($R_{fb1} = 15\text{ k}\Omega$, $R_{fb2} = 47\text{ k}\Omega$). Las simulaciones en LTspice validan una ganancia de $22.06\text{ dB}$ ($12.68\text{ V/V}$) a $1\text{ kHz}$ con inversión de fase de $180^\circ$, frecuencia de corte inferior de $21.2\text{ Hz}$, distorsión armónica total (THD) de $0.279\%$ para una entrada pico de $4\text{ mV}$ y consumo total de $158.2\text{ mW}$ ($17.58\text{ mA}$). Las mediciones en el prototipo físico confirman la estabilidad del punto de operación ($V_{E1} = 4.52\text{ V}$ medido frente a $4.587\text{ V}$ simulado), evidenciando la efectividad de la realimentación y del filtrado de alimentación en la migración final a PCB.
+
+\vspace{0.4em}
+\noindent\textbf{\textit{Palabras clave---}} Amplificador de audio discreto, BJT 2N2222, emisor común, intercomunicador \textit{half-duplex}, LTspice, PCB, realimentación negativa, seguidor de emisor.
+\normalsize
+
+\section{Introducción}
+Los sistemas de intercomunicación analógica permiten enlazar por voz dos estaciones remotas con latencia nula, baja complejidad de hardware y sin requerir conversión analógico-digital ni amplificadores operacionales \cite{sedra}. En el marco de la asignatura Electrónica Análoga I, el diseño de un intercomunicador bidireccional discreto exige integrar criterios de caracterización de transductores, polarización térmicamente estable, acoplamiento de impedancias, respuesta en frecuencia y supresión de ruido en señales de micrófono del orden de milivoltios.
+
+El problema abordado consiste en amplificar la señal de un micrófono electret (típicamente de unos pocos milivoltios pico) para excitar audífonos comerciales de impedancia nominal $32\,\Omega$ en todo el rango audible, evitando congestión del canal y acoplamiento de rizado de la fuente. Durante las pruebas iniciales en protoboard se verificó el funcionamiento básico, pero emergieron perturbaciones por ruido en el riel común de $9\text{ V}$, acoplamiento entre la corriente de salida de $Q_1$ y la polarización del micrófono, además de capacitancias y resistencias parásitas propias de conexiones temporales. Para resolver estas limitaciones y elevar la calidad del entregable final, se incorporó una red de desacoplo selectiva ($C_1, R_2, C_2$) y se ejecutó el diseño de una tarjeta de circuito impreso (PCB).
+
+El resto del informe se organiza de la siguiente manera: la Sección~\ref{sec:objetivos} define los objetivos y requerimientos de diseño; la Sección~\ref{sec:arquitectura} expone la arquitectura bidireccional y los cálculos etapa por etapa junto con la selección de valores comerciales; la Sección~\ref{sec:simulacion} presenta los resultados de simulación en LTspice; la Sección~\ref{sec:implementacion} documenta la caracterización experimental, las mediciones físicas, la depuración de ruido y la migración a PCB; la Sección~\ref{sec:costos} detalla el recuento de costos; la Sección~\ref{sec:mejoras} aborda las oportunidades de mejora y el diseño preliminar de la placa; y la Sección~\ref{sec:conclusiones} sintetiza las conclusiones del proyecto.
+
+\section{Objetivos y Requerimientos de Diseño}
+\label{sec:objetivos}
+
+\subsection{Objetivo General}
+Diseñar, simular e implementar físicamente un amplificador de audio discreto basado en transistores BJT 2N2222 capaz de acondicionar la señal de un micrófono electret y excitar una carga de $32\,\Omega$, conformando la etapa activa de cada estación de un intercomunicador análogo bidireccional.
+
+\subsection{Objetivos Específicos}
+\begin{enumerate}
+  \item Caracterizar experimentalmente las impedancias de los transductores (audífonos y micrófonos) para definir la carga nominal y la red de polarización de entrada.
+  \item Polarizar el micrófono electret a una corriente nominal de diseño de $2\text{ mA}$ y fijar puntos de operación DC estables en $Q_1$ y $Q_2$ mediante realimentación negativa.
+  \item Alcanzar una ganancia de tensión cercana a $22\text{ dB}$ ($12.6\text{ V/V}$) a $1\text{ kHz}$ con una entrada pico de $4\text{ mV}$, cubriendo la banda audible desde $\approx 20\text{ Hz}$ con baja distorsión armónica ($\text{THD} < 1\%$).
+  \item Validar el desempeño en LTspice (análisis \texttt{.op}, \texttt{.tran}, \texttt{.ac} y \texttt{.four}) y contrastar los valores calculados, simulados y medidos en el prototipo final en PCB.
+\end{enumerate}
+
+\subsection{Requerimientos Técnicos}
+A partir de las especificaciones del curso y de la caracterización previa de los audífonos disponibles en el grupo (HyperX y Sony, con canales de $32\,\Omega$), se establecieron los requerimientos cuantitativos resumidos en la Tabla~\ref{tab:req}.
+
+\begin{table}[t]
+\centering
+\caption{Requerimientos de Diseño del Amplificador de Canal}
+\label{tab:req}
+\footnotesize
+\begin{tabular}{@{}p{3.4cm}p{4.2cm}@{}}
+\toprule
+\textbf{Especificación} & \textbf{Valor / Restricción} \\
+\midrule
+Alimentación DC & Fuente única regulada de $9\text{ V}$ \\
+Dispositivos activos & Solo BJT discretos (2N2222); sin op-amps \\
+Señal de entrada nominal & $4\text{ mV}$ pico a $1\text{ kHz}$ (micrófono electret) \\
+Impedancia de carga ($R_1$) & $32\,\Omega$ (audífono nominal caracterizado) \\
+Ganancia objetivo a $1\text{ kHz}$ & $\approx 22\text{ dB}$ ($\approx 12.6\text{ V/V}$) \\
+Corte inferior ($-3\text{ dB}$) & $\approx 20\text{ Hz}$ (banda audible completa) \\
+Distorsión armónica (THD) & $< 1\%$ a señal nominal \\
+Arquitectura de enlace & Bidireccional \textit{half-duplex} con conmutación PTT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Arquitectura y Cálculos de Diseño}
+\label{sec:arquitectura}
+
+Para evitar retroalimentación acústica (efecto Larsen) y congestión del canal, el intercomunicador opera en configuración \textit{half-duplex} mediante conmutadores \textit{Push-To-Talk} (PTT), como se muestra en la Fig.~\ref{fig:bloques}. Al pulsar PTT en la Estación~A, su micrófono electret excita el amplificador BJT y la señal acondicionada se dirige al transductor de $32\,\Omega$ de la Estación~B; la operación inversa ocurre desde la Estación~B.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  block/.style={draw=ieeeblue, thick, rounded corners=2pt, fill=softbg, minimum height=1.0cm, minimum width=2.6cm, align=center, font=\footnotesize},
+  io/.style={draw=slategray, thick, fill=white, minimum height=0.85cm, minimum width=2.0cm, align=center, font=\footnotesize},
+  sw/.style={draw=ieeeblue, dashed, thick, fill=white, minimum height=1.0cm, minimum width=2.1cm, align=center, font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, ieeeblue},
+  biarr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, ieeeblue}
+]
+  \node[io] (micA) {Micrófono\\Electret A};
+  \node[io, below=0.45cm of micA] (spkA) {Audífono A\\($32\,\Omega$)};
+  \node[sw, right=0.8cm of micA, yshift=-0.65cm] (pttA) {Conmutador\\PTT (Est. A)};
+  \node[block, right=1.65cm of pttA] (amp) {Amplificador BJT\\2 Etapas (2N2222)\\Alimentación $9\text{ V}$};
+  \node[sw, right=1.65cm of amp] (pttB) {Conmutador\\PTT (Est. B)};
+  \node[io, right=0.8cm of pttB, yshift=0.65cm] (micB) {Micrófono\\Electret B};
+  \node[io, below=0.45cm of micB] (spkB) {Audífono B\\($32\,\Omega$)};
+
+  \draw[arr] (micA.east) -- ++(0.3,0) |- (pttA.160);
+  \draw[arr] (pttA.200) -| ++(-0.3,-0.3) -- (spkA.east);
+  \draw[biarr] (pttA.east) -- node[above=2pt, font=\scriptsize]{Bus Audio} (amp.west);
+  \draw[biarr] (amp.east) -- node[above=2pt, font=\scriptsize]{Línea Bifilar} (pttB.west);
+  \draw[arr] (micB.west) -- ++(-0.3,0) |- (pttB.20);
+  \draw[arr] (pttB.340) -| ++(0.3,-0.3) -- (spkB.west);
+\end{tikzpicture}%
+}
+\caption{Diagrama de bloques funcional del intercomunicador análogo bidireccional en topología \textit{half-duplex} con conmutación PTT.}
+\label{fig:bloques}
+\end{figure*}
+
+El esquemático completo del amplificador discreto validado en LTspice se presenta en la Fig.~\ref{fig:esquematico}. Nótese que el filtro pasabajos $R_2$--$C_2$ aísla exclusivamente la rama de polarización del micrófono ($V_{\text{filt}} = 8.80\text{ V}$), mientras que $R_{C1}$ y el colector de $Q_1$ toman energía directamente del riel principal de $9\text{ V}$ desacoplado por $C_1$.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{circuitikz}[font=\footnotesize]
+  % Fuente principal 9V y C1
+  \draw (0,0) node[ground]{} to[V, l={$V_2 = 9\text{ V}$}] (0,6.0);
+  \draw (2.0,6.0) to[C, l=$C_1$, a=$1000\,\mu\text{F}$, *-] (2.0,0) node[ground]{};
+
+  % Filtro RC de aislamiento para el microfono (R2 y C2)
+  \draw (3.1,6.0) to[short, *-] (3.1,4.6) to[R, l=$R_2$, a=$100\,\Omega$] (5.4,4.6) node[above=2pt, font=\scriptsize]{$V_{\text{filt}}$ ($8.8\text{ V}$)};
+  \draw (5.4,4.6) to[C, l=$C_2$, a=$1000\,\mu\text{F}$, *-] (5.4,0) node[ground]{};
+
+  % Polarizacion y modelo del microfono electret
+  \draw (5.4,4.6) -- (7.2,4.6) to[R, l=$R_{\text{bias1}}$, a=$2.2\text{ k}\Omega$] (7.2,2.7) coordinate (vmic);
+  \node[above right=0.05cm and 0.08cm of vmic, font=\scriptsize, color=ieeeblue] {$V_{\text{mic}}$};
+  \draw (vmic) to[R, l=$R_{\text{mic1}}$, a=$2.2\text{ k}\Omega$, *-] (7.2,1.2) to[sV, l=$V_1$] (7.2,0) node[ground]{};
+
+  % Acople de entrada Cin1 y nodo base Q2
+  \draw (vmic) to[C, l=$C_{\text{in1}}$, a=$22\,\mu\text{F}$] (9.5,2.7) -- (10.0,2.7) coordinate (vb2);
+  \draw (vb2) to[R, l=$R_{fb1}$, a=$15\text{ k}\Omega$, *-] (10.0,0) node[ground]{};
+
+  % Transistor Q2 (Emisor comun)
+  \node[npn, anchor=B] (Q2) at (11.2,2.7) {};
+  \node[above left=0.12cm and 0.02cm of Q2.B, font=\scriptsize\bfseries] {$Q_2$};
+  \node[right=0.15cm of Q2.C, yshift=-0.28cm, font=\scriptsize, color=slategray] {2N2222};
+  \draw (vb2) -- (Q2.B);
+  \draw (Q2.C) to[R, l=$R_{C1}$, a=$2.2\text{ k}\Omega$, -*] (Q2.C |- 0,6.0);
+  \draw (Q2.E) to[R, l_=$R_{E2}$, a^=$220\,\Omega$] (Q2.E |- 0,0) node[ground]{};
+  \draw (Q2.E) to[short, *-] ++(1.7,0) coordinate (cetop) to[C, l=$C_{e1}$, a=$220\,\mu\text{F}$] (cetop |- 0,0) node[ground]{};
+
+  % Transistor Q1 (Seguidor de emisor) alineado con Q2.C
+  \node[npn, anchor=B] (Q1) at ($(Q2.C)+(3.0,0)$) {};
+  \node[above left=0.12cm and 0.02cm of Q1.B, font=\scriptsize\bfseries] {$Q_1$};
+  \node[left=0.12cm of Q1.C, yshift=-0.1cm, font=\scriptsize, color=slategray] {2N2222};
+  \draw (Q2.C) to[short, *-] (Q1.B);
+  \draw (Q1.C) to[short, -*] (Q1.C |- 0,6.0);
+  \draw (Q1.E) to[R, l=$R_{E1}$, a=$330\,\Omega$] (Q1.E |- 0,0) node[ground]{};
+
+  % Riel superior continuo de 9V hasta el colector de Q1
+  \draw (0,6.0) -- (Q1.C |- 0,6.0);
+  \node[above, font=\scriptsize\bfseries, color=ieeeblue] at (1.0,6.05) {$+9\text{ V}$};
+
+  % Salida Cout1 y carga R1
+  \draw (Q1.E) to[short, *-] ++(0.8,0) coordinate (fbtap) to[C, l=$C_{\text{out1}}$, a=$1000\,\mu\text{F}$, *-] ++(2.4,0) coordinate (vout) node[above, font=\scriptsize\bfseries, color=ieeeblue] {$V_{\text{out}}$};
+  \draw (vout) to[R, l=$R_1$, a=$32\,\Omega$] (vout |- 0,0) node[ground]{};
+
+  % Lazo de realimentacion negativa Rfb2 desde emisor de Q1 hacia base de Q2
+  \draw[ieeeblue] (fbtap) -- (fbtap |- 0,7.1) to[R, l_=$R_{fb2}$, a^=$47\text{ k}\Omega$, color=ieeeblue] (10.0,7.1) -- (10.0,6.15);
+  \draw[ieeeblue] (10.0,6.15) arc[start angle=90, end angle=270, radius=0.15] -- (vb2);
+\end{circuitikz}%
+}
+\caption{Esquemático completo del amplificador discreto de dos etapas (2N2222) fiel a la topología simulada en LTspice. El filtro $R_2$--$C_2$ aísla únicamente la rama de polarización del micrófono ($V_{\text{filt}} = 8.8\text{ V}$), mientras $Q_2$ y $Q_1$ se alimentan desde el riel principal de $9\text{ V}$ desacoplado por $C_1$. El lazo de realimentación negativa ($R_{fb2}$) se resalta en azul.}
+\label{fig:esquematico}
+\end{figure*}
+
+\subsection{Etapa 1: Filtro de Alimentación y Polarización del Micrófono}
+El micrófono electret se modela en pequeña señal como una fuente senoidal $V_1$ en serie con una impedancia equivalente $R_{\text{mic1}} = 2.2\text{ k}\Omega$ y una corriente de polarización DC objetivo $I_{\text{mic}} = 2.0\text{ mA}$. Para aislar este nodo sensible de las variaciones de corriente de $Q_1$ sobre el riel de $9\text{ V}$, se inserta el filtro pasabajos $R_2 = 100\,\Omega$ y $C_2 = 1000\,\mu\text{F}$, cuya frecuencia de corte es:
+\begin{equation}
+  f_{c,\text{filt}} = \frac{1}{2\pi R_2 C_2} = \frac{1}{2\pi (100\,\Omega)(1000\,\mu\text{F})} = 1.59\text{ Hz}
+\end{equation}
+Con $I_{\text{mic}} = 2.0\text{ mA}$, la caída en $R_2$ es $0.20\text{ V}$, fijando $V_{\text{filt}} = 9\text{ V} - 0.20\text{ V} = 8.80\text{ V}$. Para centrar la tensión de reposo del micrófono en $V_{\text{mic}} = 4.40\text{ V}$:
+\begin{equation}
+  R_{\text{bias1}} = \frac{V_{\text{filt}} - V_{\text{mic}}}{I_{\text{mic}}} = \frac{8.80\text{ V} - 4.40\text{ V}}{2.0\text{ mA}} = 2.20\text{ k}\Omega
+\end{equation}
+
+\subsection{Etapa 2 y 3: Punto de Operación DC de $Q_1$ y $Q_2$}
+La etapa de salida ($Q_1$) opera como seguidor de emisor (colector común) para acoplar la alta impedancia del preamplificador hacia la carga de $32\,\Omega$. Se fija un punto de reposo centrado en $V_{E1} = 4.50\text{ V}$ ($V_{CC}/2$) con corriente de emisor $I_{E1} = 14.0\text{ mA}$, lo cual garantiza margen de corriente suficiente para señales nominales sin corte del semiciclo negativo:
+\begin{equation}
+\begin{split}
+  R_{E1,\text{teór}} &= \frac{V_{E1}}{I_{E1}} = \frac{4.50\text{ V}}{14.0\text{ mA}} = 321.4\,\Omega \\
+  &\rightarrow R_{E1} = 330\,\Omega
+\end{split}
+\end{equation}
+Con $V_{BE1} \approx 0.727\text{ V}$ (modelo 2N2222 a $14\text{ mA}$ \cite{datasheet2n2222}), la tensión requerida en el colector de $Q_2$ es $V_{C2} = V_{B1} \approx 5.23\text{ V}$. Seleccionando $I_{C2} = 1.60\text{ mA}$ para minimizar el ruido intrínseco y mantener alta impedancia de entrada en $Q_2$, e incluyendo la corriente de base de $Q_1$ ($I_{B1} \approx I_{E1}/\beta \approx 70\,\mu\text{A}$ con $\beta \approx 200$):
+\begin{equation}
+<<<<<<< HEAD
+\begin{split}
+  R_{C1,\text{teór}} &= \frac{V_{CC} - V_{C2}}{I_{C2} + I_{B1}} = \frac{9\text{ V} - 5.23\text{ V}}{1.67\text{ mA}} \approx 2.26\text{ k}\Omega \\
+  &\rightarrow R_{C1} = 2.2\text{ k}\Omega
+\end{split}
+=======
+  R_{C1,\text{teór}} = \frac{V_{CC} - V_{C2}}{I_{C2} + I_{B1}} = \frac{9\text{ V} - 5.23\text{ V}}{1.67\text{ mA}} \approx 2.26\text{ k}\Omega
+>>>>>>> fee597a0f211b5184c577040597b4f43e91458e6
+\end{equation}
+que se aproxima al valor comercial $R_{C1} = 2.2\text{ k}\Omega$.
+Para estabilizar térmicamente $Q_2$, se asigna $V_{E2} \approx 0.355\text{ V}$ ($V_{B2} \approx 1.022\text{ V}$ con $V_{BE2} \approx 0.667\text{ V}$), resultando:
+\begin{equation}
+\begin{split}
+  R_{E2,\text{teór}} &= \frac{V_{E2}}{I_{E2}} = \frac{0.355\text{ V}}{1.61\text{ mA}} = 220.5\,\Omega \\
+  &\rightarrow R_{E2} = 220\,\Omega
+\end{split}
+\end{equation}
+La polarización de base de $Q_2$ se deriva desde el emisor de $Q_1$ mediante la red de realimentación negativa $R_{fb1}$ y $R_{fb2}$. Escogiendo una corriente de divisor $I_{\text{div}} \approx 68\,\mu\text{A} \gg I_{B2} \approx 7.7\,\mu\text{A}$:
+\begin{align}
+<<<<<<< HEAD
+  R_{fb1,\text{teór}} &= \frac{V_{B2}}{I_{\text{div}}} = \frac{1.022\text{ V}}{68\,\mu\text{A}} = 15.03\text{ k}\Omega \nonumber\\
+  &\rightarrow R_{fb1} = 15\text{ k}\Omega \\
+  R_{fb2,\text{teór}} &= \frac{V_{E1} - V_{B2}}{I_{\text{div}} + I_{B2}} = \frac{4.50\text{ V} - 1.022\text{ V}}{75.8\,\mu\text{A}} = 45.88\text{ k}\Omega \nonumber\\
+  &\rightarrow R_{fb2} = 47\text{ k}\Omega
+=======
+  R_{fb1,\text{teór}} &= \frac{V_{B2}}{I_{\text{div}}} = \frac{1.022\text{ V}}{68\,\mu\text{A}} = 15.03\text{ k}\Omega \\
+  R_{fb2,\text{teór}} &= \frac{V_{E1} - V_{B2}}{I_{\text{div}} + I_{B2}} = \frac{3.478\text{ V}}{75.8\,\mu\text{A}} = 45.88\text{ k}\Omega
+>>>>>>> fee597a0f211b5184c577040597b4f43e91458e6
+\end{align}
+con valores comerciales $R_{fb1} = 15\text{ k}\Omega$ y $R_{fb2} = 47\text{ k}\Omega$.
+El ajuste de $R_{fb2}$ al valor comercial de $47\text{ k}\Omega$ desplaza levemente el punto de operación hacia $V_{E1} = 4.587\text{ V}$ e incrementa la ganancia en banda media a $12.68\text{ V/V}$ ($22.06\text{ dB}$). La Tabla~\ref{tab:valores} resume el paso de valores teóricos a comerciales (serie E12/E24 al $1\%$).
+
+\begin{table}[t]
+\centering
+\caption{Conversión de Valores Teóricos a Comerciales}
+\label{tab:valores}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Elemento} & \textbf{Valor Teórico} & \textbf{Valor Comercial} \\
+\midrule
+$R_{C1}$ & $2.26\text{ k}\Omega$ & $2.2\text{ k}\Omega$ \\
+$R_{E1}$ & $321.4\,\Omega$ & $330\,\Omega$ \\
+$R_{E2}$ & $220.5\,\Omega$ & $220\,\Omega$ \\
+$R_{fb1}$ & $15.03\text{ k}\Omega$ & $15\text{ k}\Omega$ \\
+$R_{fb2}$ & $45.88\text{ k}\Omega$ & $47\text{ k}\Omega$ \\
+$R_{\text{bias1}},\, R_2$ & $2.20\text{ k}\Omega,\, 100\,\Omega$ & $2.2\text{ k}\Omega,\, 100\,\Omega$ \\
+$C_{\text{in1}} / C_{e1} / C_{\text{out1}}$ & $22 / 220 / 1000\,\mu\text{F}$ & $22 / 220 / 1000\,\mu\text{F}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Análisis de Pequeña Señal y Respuesta en Frecuencia}
+A frecuencias medias, con $V_T \approx 25.85\text{ mV}$ ($300\text{ K}$) y $\beta \approx 200$, los parámetros del modelo híbrido-$\pi$ \cite{boylestad} son:
+\begin{align}
+  g_{m2} &= \frac{I_{C2}}{V_T} \approx 62.1\text{ mS}, & r_{\pi 2} &= \frac{\beta}{g_{m2}} \approx 3.22\text{ k}\Omega \\
+  g_{m1} &= \frac{I_{C1}}{V_T} \approx 538\text{ mS}, & r_{\pi 1} &= \frac{\beta}{g_{m1}} \approx 372\,\Omega
+\end{align}
+La carga AC efectiva en el emisor de $Q_1$ es $R_{L,\text{ac}} = R_{E1} \parallel R_1 = 330\,\Omega \parallel 32\,\Omega = 29.17\,\Omega$, reflejando una impedancia en la base de $Q_1$ de:
+\begin{equation}
+  Z_{\text{in},1} \approx r_{\pi 1} + (\beta + 1) R_{L,\text{ac}} \approx 6.23\text{ k}\Omega
+\end{equation}
+Con $C_{e1}$ desacoplando $R_{E2}$, la resistencia de carga efectiva en el colector de $Q_2$ es $R_{C,\text{eff}} = R_{C1} \parallel Z_{\text{in},1} \approx 1.63\text{ k}\Omega$, produciendo una ganancia de tensión en lazo abierto elevada ($A_{v2} = -g_{m2} R_{C,\text{eff}} \approx -101\text{ V/V}$) multiplicada por el seguidor ($A_{v1} \approx 0.94\text{ V/V}$). Al cerrar el lazo paralelo-paralelo mediante $R_{fb2} = 47\text{ k}\Omega$, la realimentación negativa fija la ganancia global en banda media en $A_v \approx -12.4\text{ V/V}$ teóricos ($-12.68\text{ V/V}$ simulados, con fase de $180^\circ$), reduce la distorsión armónica y disminuye la impedancia de salida \cite{horowitz}.
+
+Respecto a la excursión máxima sobre $32\,\Omega$, al tratarse de un seguidor clase A con $I_{E1} \approx 14\text{ mA}$, el límite por corte del semiciclo negativo ocurre cerca de $V_{\text{out,max}}^{-} \approx -I_{E1}(R_{E1} \parallel R_1) \approx -0.41\text{ V}$ pico; este valor supera holgadamente la amplitud nominal de $50.7\text{ mV}$ pico ($4\text{ mV}$ de entrada), asegurando operación lineal.
+
+En baja frecuencia, el polo de salida aporta $f_{c,\text{out}} = 1/(2\pi R_1 C_{\text{out1}}) = 4.97\text{ Hz}$, mientras que el polo dominante proviene del condensador de desacoplo $C_{e1} = 220\,\mu\text{F}$ (que ve la baja resistencia dinámica en el emisor de $Q_2$, del orden de $r_{e2} + R_{B,\text{eq}}/(\beta+1) \approx 22\,\Omega$) en interacción con $C_{\text{in1}}$ y el factor de realimentación, ubicando la frecuencia de corte inferior global ($-3\text{ dB}$) en $21.2\text{ Hz}$.
+
+\section{Resultados de Simulación en LTspice}
+\label{sec:simulacion}
+
+El circuito con valores comerciales se verificó en LTspice 24.1 empleando el modelo estándar de 2N2222 mediante cinco directivas (Tabla~\ref{tab:spice}). En el análisis transitorio se fijó el inicio de captura en $140\text{ ms}$ para eliminar el transitorio de carga de los condensadores electrolíticos de $1000\,\mu\text{F}$.
+
+\begin{table}[t]
+\centering
+\caption{Directivas de Simulación Ejecutadas en LTspice}
+\label{tab:spice}
+\footnotesize
+\begin{tabular}{@{}p{3.0cm}p{4.6cm}@{}}
+\toprule
+\textbf{Directiva SPICE} & \textbf{Propósito de Verificación} \\
+\midrule
+\texttt{.op} & Punto de operación DC y consumo total ($17.58\text{ mA}$). \\
+\texttt{.tran 0 150m 140m} & Régimen estacionario de $V_{\text{out}}$ (10 ciclos a $1\text{ kHz}$). \\
+\texttt{.ac dec 50 10 100k} & Respuesta en frecuencia ($10\text{ Hz}$--$100\text{ kHz}$). \\
+\texttt{.step param a list 2m 5m 10m 20m} & Linealidad ante variaciones de amplitud de entrada. \\
+\texttt{.four 1k V(vout)} & Análisis espectral y THD a $1\text{ kHz}$ ($4\text{ mV}$ pico). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:calc_sim} contrasta los valores calculados con el análisis \texttt{.op} y \texttt{.ac} de LTspice. Todas las variables DC y la ganancia presentan desviaciones menores al $2.3\%$, atribuibles exclusivamente a la aproximación hacia resistencias comerciales.
+
+\begin{table}[t]
+\centering
+\caption{Comparación entre Diseño Calculado y Simulado (LTspice)}
+\label{tab:calc_sim}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Calculado} & \textbf{Simulado} & \textbf{$\Delta$} \\
+\midrule
+Corriente micrófono ($I_{\text{mic}}$) & $2.00\text{ mA}$ & $2.00\text{ mA}$ & $0.0\%$ \\
+Tensión micrófono ($V_{\text{mic}}$) & $4.40\text{ V}$ & $4.400\text{ V}$ & $0.0\%$ \\
+Corriente $I_{C2}$ ($Q_2$) & $1.60\text{ mA}$ & $1.606\text{ mA}$ & $+0.4\%$ \\
+Tensión $V_{B2}$ ($Q_2$) & $1.022\text{ V}$ & $1.022\text{ V}$ & $0.0\%$ \\
+Corriente $I_{E1}$ ($Q_1$) & $14.0\text{ mA}$ & $13.98\text{ mA}$ & $-0.2\%$ \\
+Tensión $V_{E1}$ ($Q_1$) & $4.50\text{ V}$ & $4.587\text{ V}$ & $+1.9\%$ \\
+Ganancia $|A_v|$ a $1\text{ kHz}$ & $12.4\text{ V/V}$ & $12.68\text{ V/V}$ & $+2.3\%$ \\
+Potencia DC total ($9\text{ V}$) & $158\text{ mW}$ & $158.2\text{ mW}$ & $+0.1\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Fig.~\ref{fig:bode} reproduce la curva de magnitud obtenida en LTspice (\texttt{.ac}): la ganancia alcanza $22.06\text{ dB}$ a $1\text{ kHz}$, presenta su polo inferior a $-3\text{ dB}$ en $21.2\text{ Hz}$, varía menos de $0.2\text{ dB}$ entre $100\text{ Hz}$ y $100\text{ kHz}$ y apenas cae $-0.04\text{ dB}$ a $100\text{ kHz}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.98\columnwidth,
+  height=4.7cm,
+  xmode=log,
+  xmin=10, xmax=100000,
+  ymin=12, ymax=25,
+  xlabel={Frecuencia $f$ (Hz)},
+  ylabel={Ganancia $|A_v|$ (dB)},
+  grid=both,
+  major grid style={gray!35},
+  minor grid style={gray!15},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend pos=south east,
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.88}
+]
+  \addplot[fill=ieeeblue!12, draw=none] coordinates {(300,12) (3400,12) (3400,25) (300,25)} \closedcycle;
+  \addlegendentry{Banda de voz (0.3--3.4 kHz)}
+  \addplot[thick, ieeeblue] table[x=f_Hz, y=mag_dB] {Data/ac_vout.dat};
+  \addlegendentry{LTspice $|V_{\text{out}}/V_{\text{in}}|$}
+  \addplot[dashed, red!70!black, thick] coordinates {(10, 19.06) (21.2, 19.06) (21.2, 12)};
+  \node[font=\scriptsize, red!70!black, anchor=west] at (axis cs:24,17.3) {$f_L = 21.2\text{ Hz}$ ($-3\text{ dB}$)};
+\end{axis}
+\end{tikzpicture}
+\caption{Diagrama de Bode de magnitud obtenido en LTspice (\texttt{.ac dec 50 10 100k}), evidenciando ganancia plana de $22.06\text{ dB}$ y corte inferior en $21.2\text{ Hz}$.}
+\label{fig:bode}
+\end{figure}
+
+La Fig.~\ref{fig:tran} muestra la respuesta transitoria en régimen estacionario para el barrido paramétrico \texttt{.step param a list 2m 5m 10m 20m} a $1\text{ kHz}$. Se confirma la inversión de fase de $180^\circ$ (etapa emisor común) y amplitudes pico de $25.4\text{ mV}$, $63.4\text{ mV}$, $126.8\text{ mV}$ y $253.5\text{ mV}$, proporcionales a la entrada sin recorte. Para la entrada nominal de $4\text{ mV}$ pico ($V_{\text{out,pico}} = 50.7\text{ mV}$), el análisis de Fourier (\texttt{.four}) arrojó una \textbf{THD total de $0.279\%$}, dominada por el segundo armónico ($0.126\%$) y el tercer armónico ($0.072\%$).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.98\columnwidth,
+  height=4.6cm,
+  xmin=0, xmax=2,
+  ymin=-290, ymax=290,
+  xlabel={Tiempo en la ventana de captura (ms)},
+  ylabel={Tensión $V_{\text{out}}$ (mV)},
+  grid=both,
+  major grid style={gray!35},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend pos=north east,
+  legend columns=2,
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.88}
+]
+  \addplot[dashed, slategray] table[x=t_ms, y=vout_mV] {Data/tran_2m.dat};
+  \addlegendentry{$a=2\text{ mV}$}
+  \addplot[dotted, thick, blue!70] table[x=t_ms, y=vout_mV] {Data/tran_5m.dat};
+  \addlegendentry{$a=5\text{ mV}$}
+  \addplot[thick, teal] table[x=t_ms, y=vout_mV] {Data/tran_10m.dat};
+  \addlegendentry{$a=10\text{ mV}$}
+  \addplot[thick, ieeeblue] table[x=t_ms, y=vout_mV] {Data/tran_20m.dat};
+  \addlegendentry{$a=20\text{ mV}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Respuesta transitoria en LTspice a $1\text{ kHz}$ para el barrido de amplitudes de entrada ($2$ a $20\text{ mV}$ pico), evidenciando inversión de fase ($180^\circ$) y comportamiento lineal.}
+\label{fig:tran}
+\end{figure}
+
+\section{Implementación, Mediciones y Migración a PCB}
+\label{sec:implementacion}
+
+\subsection{Caracterización de Transductores y Prototipo}
+Previo al ensamblaje, se midieron los audífonos disponibles: los audífonos HyperX presentaron impedancias de $24\,\Omega$ (izquierdo), $32\,\Omega$ (derecho) y resistencia de micrófono de $3.5\text{ k}\Omega$ (polarización $3.0\text{ V}$); por su parte, los audífonos Sony registraron $36\,\Omega$ (izquierdo), $32\,\Omega$ (derecho) y micrófono de $1.5\text{ k}\Omega$ ($3.24\text{ V}$). Esto validó la selección de $R_1 = 32\,\Omega$ como carga nominal de diseño.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{Figuras/prototipo_protoboard.jpg}
+\caption{Prototipo en protoboard: un canal por protoboard, cada uno con su batería de $9\text{ V}$, y los audífonos HyperX y Sony como transductores.}
+\label{fig:protoboard}
+\end{figure}
+
+Durante el montaje en protoboard (Fig.~\ref{fig:protoboard}) se identificaron tres fuentes principales de degradación: (i) ruido acoplado por el riel común de $9\text{ V}$, solucionado con $C_1 = 1000\,\mu\text{F}$; (ii) interferencia de la corriente variable de $Q_1$ sobre la polarización del micrófono, resuelta mediante el filtro $R_2 = 100\,\Omega$ y $C_2 = 1000\,\mu\text{F}$ ($f_c = 1.59\text{ Hz}$); y (iii) captación de interferencia electromagnética ($60\text{ Hz}$) y falsos contactos mecánicos, lo que motivó el rediseño final en PCB.
+
+\subsection{Mediciones Experimentales y Análisis de Discrepancias}
+La Tabla~\ref{tab:mediciones} compara el punto de operación simulado con los valores medidos con multímetro sobre el prototipo físico alimentado a $9\text{ V}$. En el osciloscopio se verificó la amplificación de la señal senoidal a $1\text{ kHz}$ con ganancia cercana a $12.6\text{ V/V}$ e inversión de fase de $180^\circ$.
+
+\begin{table}[t]
+\centering
+\caption{Comparativa de Tensiones DC: Simulado vs. Medido}
+\label{tab:mediciones}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+<<<<<<< HEAD
+\textbf{Nodo} & \textbf{Simulado} & \textbf{Medido} & \textbf{Desv.} \\
+=======
+\textbf{Nodo} & \textbf{Simulado} & \textbf{Medido} & \textbf{$\Delta$} \\
+>>>>>>> fee597a0f211b5184c577040597b4f43e91458e6
+\midrule
+$V_{\text{mic}}$ & $4.400\text{ V}$ & $7.63\text{ V}$ & $+73.4\%$ \\
+$V_{B2}$ & $1.022\text{ V}$ & $0.90\text{ V}$ & $-11.9\%$ \\
+$V_{E2}$ & $0.355\text{ V}$ & $0.30\text{ V}$ & $-15.5\%$ \\
+$V_{C2}$ ($V_{B1}$) & $5.314\text{ V}$ & $5.07\text{ V}$ & $-4.6\%$ \\
+$V_{E1}$ & $4.587\text{ V}$ & $4.52\text{ V}$ & $-1.5\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El análisis de las discrepancias revela dos hallazgos técnicos clave:
+\begin{itemize}
+  \item \textbf{Desviación en $V_{\text{mic}}$ ($7.63\text{ V}$ vs. $4.40\text{ V}$):} en LTspice el micrófono se aproximó como una resistencia lineal de $2.2\text{ k}\Omega$ que drena $2.0\text{ mA}$. Sin embargo, una cápsula electret real incorpora un JFET interno cuya corriente de reposo típica es menor ($\approx 0.60\text{ mA}$: con menos corriente en $R_2$, $V_{\text{filt}} \approx 8.94\text{ V}$ y $(8.94 - 7.63)\text{ V}/2.2\text{ k}\Omega \approx 0.60\text{ mA}$) y su impedancia equivalente medida fue superior (hasta $3.5\text{ k}\Omega$). Gracias al condensador de acople $C_{\text{in1}}$, este corrimiento DC queda aislado y no perturba la polarización de $Q_2$.
+  \item \textbf{Estabilidad en $Q_1$ y $Q_2$:} las diferencias moderadas en $V_{B2}$ ($0.90\text{ V}$) y $V_{E2}$ ($0.30\text{ V}$) obedecen a la dispersión real de $V_{BE}$ ($\approx 0.60\text{ V}$ frente a $0.67\text{ V}$ del modelo SPICE) y de $\beta$ en los transistores físicos (medidos entre $156$ y $238$ en laboratorio). Pese a ello, la realimentación negativa mantuvo la salida de reposo en $V_{E1} = 4.52\text{ V}$ (error de apenas $-1.5\%$ frente a simulación y $0.4\%$ respecto a $V_{CC}/2 = 4.50\text{ V}$).
+\end{itemize}
+
+\subsection{Ingeniería de Migración a PCB}
+Para mitigar las debilidades del montaje en protoboard (Fig.~\ref{fig:protoboard}), se diseñó la tarjeta impresa (\texttt{PCB\_análoga\_nueva}) incorporando conectores jack de $3.5\text{ mm}$ (\texttt{SJ2-35863B1-SMT-TR}), borneras de potencia, cápsula electret \texttt{AOM-6738P-R} y encapsulados \texttt{TO-92}. La Tabla~\ref{tab:pcb} resume las mejoras obtenidas \cite{ott}.
+
+\begin{table}[t]
+\centering
+\caption{Comparativa Técnica: Protoboard vs. Tarjeta PCB}
+\label{tab:pcb}
+\footnotesize
+\begin{tabular}{@{}p{2.2cm}p{2.4cm}p{2.7cm}@{}}
+\toprule
+\textbf{Criterio} & \textbf{Protoboard} & \textbf{Nueva PCB} \\
+\midrule
+Parásitos & Capacitancia $2$--$5\text{ pF}$ entre pistas. & Controlados y minimizados. \\
+Contactos & Resistencia variable e intermitente. & Uniones soldadas confiables. \\
+Rechazo EMI & Cables aéreos susceptibles a $60\text{ Hz}$. & Pistas cortas y anchas en una capa. \\
+Lazos de masa & Retornos mezclados carga/entrada. & Retorno limpio hacia masa común. \\
+Integración & Frágil; no apta para gabinete. & Compacta con jacks de $3.5\text{ mm}$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Recuento de Costos}
+\label{sec:costos}
+La Tabla~\ref{tab:costos} consolida el presupuesto estimado para la implementación de una estación completa en PCB (en pesos colombianos, COP), incluyendo componentes electrónicos, fabricación de la placa y mano de obra de diseño, simulación y ensamblaje.
+
+\begin{table}[t]
+\centering
+\caption{Presupuesto Estimado de Implementación por Estación (COP)}
+\label{tab:costos}
+\footnotesize
+\begin{tabular}{@{}p{3.2cm}crr@{}}
+\toprule
+\textbf{Concepto / Componente} & \textbf{Cant.} & \textbf{Unit. (\$)} & \textbf{Subtotal (\$)} \\
+\midrule
+Transistor BJT 2N2222 (TO-92) & 2 & 500 & 1\,000 \\
+Resistencias $1/4\text{ W}$--$1/2\text{ W}$ ($1\%$) & 7 & 200 & 1\,400 \\
+Condensadores electrolíticos ($16\text{ V}$) & 5 & 700 & 3\,500 \\
+Micrófono electret + jacks $3.5\text{ mm}$ & 4 & 2\,500 & 10\,000 \\
+Conmutador PTT y borneras & 2 & 2\,000 & 4\,000 \\
+Batería $9\text{ V}$ y broche & 1 & 8\,000 & 8\,000 \\
+Fabricación PCB y soldadura & 1 & 18\,000 & 18\,000 \\
+\midrule
+\textit{Subtotal materiales} & & & \textit{45\,900} \\
+Mano de obra (12 h $\times$ \$15\,000/h) & 12 h & 15\,000 & 180\,000 \\
+\midrule
+\textbf{Costo total estimado} & & & \textbf{225\,900} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Oportunidades de Mejora}
+\label{sec:mejoras}
+A partir de los resultados obtenidos y de la migración a PCB descrita en la Sección~\ref{sec:implementacion}, se identifican varias líneas de trabajo para optimizar el desempeño y la implementación física del amplificador.
+
+\subsection{Diseño Preliminar de la PCB}
+La Fig.~\ref{fig:pcb} presenta el diseño preliminar de la tarjeta de circuito impreso, en el cual se materializan las reglas de trazado orientadas a un plano de tierra continuo, un flujo lineal de señal y la minimización de nodos de alta impedancia.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{Figuras/pcb_diseno_preliminar.png}
+\caption{Diseño preliminar de la PCB del amplificador.}
+\label{fig:pcb}
+\end{figure}
+
+\subsection{Selección de Transistores Especializados}
+Actualmente se está evaluando reemplazar uno o ambos transistores de propósito general 2N2222A por transistores de audio de amplio uso, como el BC547 o el BC548. Estos dispositivos ofrecen un bajo nivel de ruido y características más favorables para aplicaciones de audio de pequeña señal, lo que podría mejorar la relación señal-ruido (SNR) y reducir aún más la distorsión armónica total (THD) del amplificador.
+
+\subsection{Bypass para Extensión del Cable}
+En el diseño de la PCB se incorporó un \textit{bypass} orientado al uso de un cable de extensión tipo jack $3.5\text{ mm}$ a jack $3.5\text{ mm}$, pensado para cubrir distancias más largas entre la fuente y la etapa de amplificación. Esta previsión brinda mayor flexibilidad de conexión sin comprometer el funcionamiento del circuito.
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+Los resultados analíticos, de simulación y experimentales demuestran el cumplimiento de los objetivos y requerimientos planteados para el intercomunicador análogo discreto con únicamente dos transistores 2N2222 y catorce componentes pasivos/activos por canal:
+\begin{itemize}
+  \item \textbf{Desempeño eléctrico:} el circuito alcanzó una ganancia de $22.06\text{ dB}$ ($12.68\text{ V/V}$) a $1\text{ kHz}$, ancho de banda plano desde $21.2\text{ Hz}$ hasta más de $100\text{ kHz}$ y distorsión armónica total de $0.279\%$ para la señal nominal de $4\text{ mV}$ pico, con un consumo reducido de $158.2\text{ mW}$.
+  \item \textbf{Robustez frente a tolerancias:} la realimentación negativa mediante $R_{fb1}$ y $R_{fb2}$ compensó la transición a valores comerciales y la dispersión real de los BJT físicos, sosteniendo el punto de reposo de salida en $V_{E1} = 4.52\text{ V}$ (error de $-1.5\%$ frente a LTspice).
+  \item \textbf{Resolución de ruido y migración física:} la adición del desacople general $C_1$ y del filtro selectivo $R_2$--$C_2$ ($1.59\text{ Hz}$) eliminó el acoplamiento por riel común observado en protoboard, mientras que la migración a PCB resolvió la susceptibilidad electromagnética y la fragilidad mecánica.
+  \item \textbf{Limitaciones y trabajo futuro:} al operar la etapa de salida $Q_1$ en clase A con $I_{E1} \approx 14\text{ mA}$, la excursión sin recorte sobre $32\,\Omega$ se limita a $\approx 0.41\text{ V}$ pico ($\approx 2.6\text{ mW}$ RMS). Como mejora futura para entregar mayor potencia sobre cargas de $8\,\Omega$ (como $125\text{ mW}$), se recomienda reemplazar el seguidor simple por una etapa complementaria clase AB (p. ej., 2N2222/2N2907 o TIP41C/TIP42C) e incorporar un control automático de volumen o compuerta de ruido pasiva para silenciar el canal en reposo.
+\end{itemize}
+
+\begin{thebibliography}{5}
+\bibitem{sedra}
+A. S. Sedra y K. C. Smith, \textit{Microelectronic Circuits}, 7.ª ed. Nueva York, NY, EE. UU.: Oxford University Press, 2015.
+
+\bibitem{boylestad}
+R. L. Boylestad y L. Nashelsky, \textit{Electrónica: Teoría de Circuitos y Dispositivos Electrónicos}, 10.ª ed. México: Pearson Educación, 2009.
+
+\bibitem{horowitz}
+P. Horowitz y W. Hill, \textit{The Art of Electronics}, 3.ª ed. Cambridge, Reino Unido: Cambridge University Press, 2015.
+
+\bibitem{ott}
+H. W. Ott, \textit{Electromagnetic Compatibility Engineering}. Hoboken, NJ, EE. UU.: John Wiley \& Sons, 2009.
+
+\bibitem{datasheet2n2222}
+ON Semiconductor, \textit{P2N2222A Amplifier Transistors NPN Silicon Datasheet}, Rev. 5, Phoenix, AZ, EE. UU., 2013.
+\end{thebibliography}
+
+\end{document}
