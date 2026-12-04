@@ -218,17 +218,19 @@ La etapa de salida ($Q_1$) opera como seguidor de emisor (colector común) para 
 \end{equation}
 Con $V_{BE1} \approx 0.727\text{ V}$ (modelo 2N2222 a $14\text{ mA}$), la tensión requerida en el colector de $Q_2$ es $V_{C2} = V_{B1} \approx 5.23\text{ V}$. Seleccionando $I_{C2} = 1.60\text{ mA}$ para minimizar el ruido intrínseco y mantener alta impedancia de entrada en $Q_2$, e incluyendo la corriente de base de $Q_1$ ($I_{B1} \approx I_{E1}/\beta \approx 70\,\mu\text{A}$ con $\beta \approx 200$):
 \begin{equation}
-  R_{C1,\text{teór}} = \frac{V_{CC} - V_{C2}}{I_{C2} + I_{B1}} = \frac{9\text{ V} - 5.23\text{ V}}{1.67\text{ mA}} \approx 2.26\text{ k}\Omega \;\rightarrow\; R_{C1} = 2.2\text{ k}\Omega
+  R_{C1,\text{teór}} = \frac{V_{CC} - V_{C2}}{I_{C2} + I_{B1}} = \frac{9\text{ V} - 5.23\text{ V}}{1.67\text{ mA}} \approx 2.26\text{ k}\Omega
 \end{equation}
+que se aproxima al valor comercial $R_{C1} = 2.2\text{ k}\Omega$.
 Para estabilizar térmicamente $Q_2$, se asigna $V_{E2} \approx 0.355\text{ V}$ ($V_{B2} \approx 1.022\text{ V}$ con $V_{BE2} \approx 0.667\text{ V}$), resultando:
 \begin{equation}
   R_{E2,\text{teór}} = \frac{V_{E2}}{I_{E2}} = \frac{0.355\text{ V}}{1.61\text{ mA}} = 220.5\,\Omega \;\rightarrow\; R_{E2} = 220\,\Omega
 \end{equation}
 La polarización de base de $Q_2$ se deriva desde el emisor de $Q_1$ mediante la red de realimentación negativa $R_{fb1}$ y $R_{fb2}$. Escogiendo una corriente de divisor $I_{\text{div}} \approx 68\,\mu\text{A} \gg I_{B2} \approx 7.7\,\mu\text{A}$:
 \begin{align}
-  R_{fb1,\text{teór}} &= \frac{V_{B2}}{I_{\text{div}}} = \frac{1.022\text{ V}}{68\,\mu\text{A}} = 15.03\text{ k}\Omega \;\rightarrow\; R_{fb1} = 15\text{ k}\Omega \\
-  R_{fb2,\text{teór}} &= \frac{V_{E1} - V_{B2}}{I_{\text{div}} + I_{B2}} = \frac{4.50\text{ V} - 1.022\text{ V}}{75.8\,\mu\text{A}} = 45.88\text{ k}\Omega \;\rightarrow\; R_{fb2} = 47\text{ k}\Omega
+  R_{fb1,\text{teór}} &= \frac{V_{B2}}{I_{\text{div}}} = \frac{1.022\text{ V}}{68\,\mu\text{A}} = 15.03\text{ k}\Omega \\
+  R_{fb2,\text{teór}} &= \frac{V_{E1} - V_{B2}}{I_{\text{div}} + I_{B2}} = \frac{3.478\text{ V}}{75.8\,\mu\text{A}} = 45.88\text{ k}\Omega
 \end{align}
+con valores comerciales $R_{fb1} = 15\text{ k}\Omega$ y $R_{fb2} = 47\text{ k}\Omega$.
 El ajuste de $R_{fb2}$ al valor comercial de $47\text{ k}\Omega$ desplaza levemente el punto de operación hacia $V_{E1} = 4.587\text{ V}$ e incrementa la ganancia en banda media a $12.68\text{ V/V}$ ($22.06\text{ dB}$). La Tabla~\ref{tab:valores} resume el paso de valores teóricos a comerciales (serie E12/E24 al $1\%$).
 
 \begin{table}[t]
@@ -313,7 +315,7 @@ Potencia DC total ($9\text{ V}$) & $158\text{ mW}$ & $158.2\text{ mW}$ & $+0.1\%
 \end{tabular}
 \end{table}
 
-La Fig.~\ref{fig:bode} reproduce la curva de magnitud obtenida en LTspice (\texttt{.ac}): la ganancia alcanza $22.06\text{ dB}$ a $1\text{ kHz}$, presenta su polo inferior a $-3\text{ dB}$ en $21.2\text{ Hz}$, mantiene una planicidad superior a $\pm 0.1\text{ dB}$ entre $100\text{ Hz}$ y $100\text{ kHz}$ y apenas cae $-0.04\text{ dB}$ a $100\text{ kHz}$.
+La Fig.~\ref{fig:bode} reproduce la curva de magnitud obtenida en LTspice (\texttt{.ac}): la ganancia alcanza $22.06\text{ dB}$ a $1\text{ kHz}$, presenta su polo inferior a $-3\text{ dB}$ en $21.2\text{ Hz}$, varía menos de $0.2\text{ dB}$ entre $100\text{ Hz}$ y $100\text{ kHz}$ y apenas cae $-0.04\text{ dB}$ a $100\text{ kHz}$.
 
 \begin{figure}[t]
 \centering
@@ -336,12 +338,7 @@ La Fig.~\ref{fig:bode} reproduce la curva de magnitud obtenida en LTspice (\text
 ]
   \addplot[fill=ieeeblue!12, draw=none] coordinates {(300,12) (3400,12) (3400,25) (300,25)} \closedcycle;
   \addlegendentry{Banda de voz (0.3--3.4 kHz)}
-  \addplot[thick, ieeeblue, smooth] coordinates {
-    (10, 14.58) (12.6, 16.18) (15.8, 17.60) (20.0, 18.78) (21.2, 19.06)
-    (25.1, 19.73) (31.6, 20.46) (41.7, 21.07) (50.1, 21.36) (70.0, 21.68)
-    (100, 21.88) (200, 22.02) (500, 22.05) (1000, 22.06) (3000, 22.06)
-    (10000, 22.06) (30000, 22.06) (60000, 22.05) (100000, 22.02)
-  };
+  \addplot[thick, ieeeblue] table[x=f_Hz, y=mag_dB] {Data/ac_vout.dat};
   \addlegendentry{LTspice $|V_{\text{out}}/V_{\text{in}}|$}
   \addplot[dashed, red!70!black, thick] coordinates {(10, 19.06) (21.2, 19.06) (21.2, 12)};
   \node[font=\scriptsize, red!70!black, anchor=west] at (axis cs:24,14.2) {$f_L = 21.2\text{ Hz}$ ($-3\text{ dB}$)};
@@ -351,7 +348,7 @@ La Fig.~\ref{fig:bode} reproduce la curva de magnitud obtenida en LTspice (\text
 \label{fig:bode}
 \end{figure}
 
-La Fig.~\ref{fig:tran} muestra la respuesta transitoria en régimen estacionario para el barrido paramétrico \texttt{.step param a list 2m 5m 10m 20m} a $1\text{ kHz}$. Se confirma la inversión de fase de $180^\circ$ (etapa emisor común) y amplitudes pico de $25.4\text{ mV}$, $63.4\text{ mV}$, $126.8\text{ mV}$ y $253.5\text{ mV}$, proporcionales a la entrada sin recorte. Para la entrada nominal de $4\text{ mV}$ pico ($V_{\text{out,pico}} = 50.7\text{ mV}$), el análisis de Fourier (\texttt{.four}) arrojó una **THD total de $0.279\%$**, dominada por el segundo armónico ($0.126\%$) y el tercer armónico ($0.072\%$).
+La Fig.~\ref{fig:tran} muestra la respuesta transitoria en régimen estacionario para el barrido paramétrico \texttt{.step param a list 2m 5m 10m 20m} a $1\text{ kHz}$. Se confirma la inversión de fase de $180^\circ$ (etapa emisor común) y amplitudes pico de $25.4\text{ mV}$, $63.4\text{ mV}$, $126.8\text{ mV}$ y $253.5\text{ mV}$, proporcionales a la entrada sin recorte. Para la entrada nominal de $4\text{ mV}$ pico ($V_{\text{out,pico}} = 50.7\text{ mV}$), el análisis de Fourier (\texttt{.four}) arrojó una \textbf{THD total de $0.279\%$}, dominada por el segundo armónico ($0.126\%$) y el tercer armónico ($0.072\%$).
 
 \begin{figure}[t]
 \centering
@@ -361,7 +358,7 @@ La Fig.~\ref{fig:tran} muestra la respuesta transitoria en régimen estacionario
   height=4.6cm,
   xmin=0, xmax=2,
   ymin=-290, ymax=290,
-  xlabel={Tiempo relativo $t - 140\text{ ms}$ (ms)},
+  xlabel={Tiempo en la ventana de captura (ms)},
   ylabel={Tensión $V_{\text{out}}$ (mV)},
   grid=both,
   major grid style={gray!35},
@@ -371,13 +368,13 @@ La Fig.~\ref{fig:tran} muestra la respuesta transitoria en régimen estacionario
   legend columns=2,
   legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.88}
 ]
-  \addplot[domain=0:2, samples=64, dashed, slategray] {-25.35*sin(deg(2*pi*x))};
+  \addplot[dashed, slategray] table[x=t_ms, y=vout_mV] {Data/tran_2m.dat};
   \addlegendentry{$a=2\text{ mV}$}
-  \addplot[domain=0:2, samples=64, dotted, thick, blue!70] {-63.4*sin(deg(2*pi*x))};
+  \addplot[dotted, thick, blue!70] table[x=t_ms, y=vout_mV] {Data/tran_5m.dat};
   \addlegendentry{$a=5\text{ mV}$}
-  \addplot[domain=0:2, samples=64, thick, teal] {-126.8*sin(deg(2*pi*x))};
+  \addplot[thick, teal] table[x=t_ms, y=vout_mV] {Data/tran_10m.dat};
   \addlegendentry{$a=10\text{ mV}$}
-  \addplot[domain=0:2, samples=64, thick, ieeeblue] {-253.5*sin(deg(2*pi*x))};
+  \addplot[thick, ieeeblue] table[x=t_ms, y=vout_mV] {Data/tran_20m.dat};
   \addlegendentry{$a=20\text{ mV}$}
 \end{axis}
 \end{tikzpicture}
@@ -391,7 +388,14 @@ La Fig.~\ref{fig:tran} muestra la respuesta transitoria en régimen estacionario
 \subsection{Caracterización de Transductores y Prototipo}
 Previo al ensamblaje, se midieron los audífonos disponibles: los audífonos HyperX presentaron impedancias de $24\,\Omega$ (izquierdo), $32\,\Omega$ (derecho) y resistencia de micrófono de $3.5\text{ k}\Omega$ (polarización $3.0\text{ V}$); por su parte, los audífonos Sony registraron $36\,\Omega$ (izquierdo), $32\,\Omega$ (derecho) y micrófono de $1.5\text{ k}\Omega$ ($3.24\text{ V}$). Esto validó la selección de $R_1 = 32\,\Omega$ como carga nominal de diseño.
 
-Durante el montaje en protoboard se identificaron tres fuentes principales de degradación: (i) ruido acoplado por el riel común de $9\text{ V}$, solucionado con $C_1 = 1000\,\mu\text{F}$; (ii) interferencia de la corriente variable de $Q_1$ sobre la polarización del micrófono, resuelta mediante el filtro $R_2 = 100\,\Omega$ y $C_2 = 1000\,\mu\text{F}$ ($f_c = 1.59\text{ Hz}$); y (iii) captación de interferencia electromagnética ($60\text{ Hz}$) y falsos contactos mecánicos, lo que motivó el rediseño final en PCB.
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{Figuras/prototipo_protoboard.jpg}
+\caption{Prototipo en protoboard: un canal por protoboard, cada uno con su batería de $9\text{ V}$, y los audífonos HyperX y Sony como transductores.}
+\label{fig:protoboard}
+\end{figure}
+
+Durante el montaje en protoboard (Fig.~\ref{fig:protoboard}) se identificaron tres fuentes principales de degradación: (i) ruido acoplado por el riel común de $9\text{ V}$, solucionado con $C_1 = 1000\,\mu\text{F}$; (ii) interferencia de la corriente variable de $Q_1$ sobre la polarización del micrófono, resuelta mediante el filtro $R_2 = 100\,\Omega$ y $C_2 = 1000\,\mu\text{F}$ ($f_c = 1.59\text{ Hz}$); y (iii) captación de interferencia electromagnética ($60\text{ Hz}$) y falsos contactos mecánicos, lo que motivó el rediseño final en PCB.
 
 \subsection{Mediciones Experimentales y Análisis de Discrepancias}
 La Tabla~\ref{tab:mediciones} compara el punto de operación simulado con los valores medidos con multímetro sobre el prototipo físico alimentado a $9\text{ V}$. En el osciloscopio se verificó la amplificación de la señal senoidal a $1\text{ kHz}$ con ganancia cercana a $12.6\text{ V/V}$ e inversión de fase de $180^\circ$.
@@ -403,7 +407,7 @@ La Tabla~\ref{tab:mediciones} compara el punto de operación simulado con los va
 \footnotesize
 \begin{tabular}{@{}lccc@{}}
 \toprule
-\textbf{Nodo} & \textbf{Simulado (LTspice)} & \textbf{Medido (Prototipo)} & \textbf{Desviación} \\
+\textbf{Nodo} & \textbf{Simulado} & \textbf{Medido} & \textbf{$\Delta$} \\
 \midrule
 $V_{\text{mic}}$ & $4.400\text{ V}$ & $7.63\text{ V}$ & $+73.4\%$ \\
 $V_{B2}$ & $1.022\text{ V}$ & $0.90\text{ V}$ & $-11.9\%$ \\
@@ -416,12 +420,12 @@ $V_{E1}$ & $4.587\text{ V}$ & $4.52\text{ V}$ & $-1.5\%$ \\
 
 El análisis de las discrepancias revela dos hallazgos técnicos clave:
 \begin{itemize}
-  \item \textbf{Desviación en $V_{\text{mic}}$ ($7.63\text{ V}$ vs. $4.40\text{ V}$):} en LTspice el micrófono se aproximó como una resistencia lineal de $2.2\text{ k}\Omega$ que drena $2.0\text{ mA}$. Sin embargo, una cápsula electret real incorpora un JFET interno cuya corriente de reposo típica es menor ($\approx 0.53\text{ mA}$ según $(8.80 - 7.63)\text{ V}/2.2\text{ k}\Omega$) y su impedancia equivalente medida fue superior (hasta $3.5\text{ k}\Omega$). Gracias al condensador de acople $C_{\text{in1}}$, este corrimiento DC queda aislado y no perturba la polarización de $Q_2$.
+  \item \textbf{Desviación en $V_{\text{mic}}$ ($7.63\text{ V}$ vs. $4.40\text{ V}$):} en LTspice el micrófono se aproximó como una resistencia lineal de $2.2\text{ k}\Omega$ que drena $2.0\text{ mA}$. Sin embargo, una cápsula electret real incorpora un JFET interno cuya corriente de reposo típica es menor ($\approx 0.60\text{ mA}$: con menos corriente en $R_2$, $V_{\text{filt}} \approx 8.94\text{ V}$ y $(8.94 - 7.63)\text{ V}/2.2\text{ k}\Omega \approx 0.60\text{ mA}$) y su impedancia equivalente medida fue superior (hasta $3.5\text{ k}\Omega$). Gracias al condensador de acople $C_{\text{in1}}$, este corrimiento DC queda aislado y no perturba la polarización de $Q_2$.
   \item \textbf{Estabilidad en $Q_1$ y $Q_2$:} las diferencias moderadas en $V_{B2}$ ($0.90\text{ V}$) y $V_{E2}$ ($0.30\text{ V}$) obedecen a la dispersión real de $V_{BE}$ ($\approx 0.60\text{ V}$ frente a $0.67\text{ V}$ del modelo SPICE) y de $\beta$ en los transistores físicos (medidos entre $156$ y $238$ en laboratorio). Pese a ello, la realimentación negativa mantuvo la salida de reposo en $V_{E1} = 4.52\text{ V}$ (error de apenas $-1.5\%$ frente a simulación y $0.4\%$ respecto a $V_{CC}/2 = 4.50\text{ V}$).
 \end{itemize}
 
 \subsection{Ingeniería de Migración a PCB}
-Para cumplir el estándar máximo de evaluación y mitigar las debilidades del montaje en protoboard, se diseñó la tarjeta impresa (\texttt{PCB\_análoga\_nueva}) incorporando conectores jack de $3.5\text{ mm}$ (\texttt{SJ2-35863B1-SMT-TR}), borneras de potencia, cápsula electret \texttt{AOM-6738P-R} y encapsulados \texttt{TO-92}. La Tabla~\ref{tab:pcb} resume las mejoras obtenidas \cite{ott}.
+Para mitigar las debilidades del montaje en protoboard (Fig.~\ref{fig:protoboard}), se diseñó la tarjeta impresa (\texttt{PCB\_análoga\_nueva}) incorporando conectores jack de $3.5\text{ mm}$ (\texttt{SJ2-35863B1-SMT-TR}), borneras de potencia, cápsula electret \texttt{AOM-6738P-R} y encapsulados \texttt{TO-92}. La Tabla~\ref{tab:pcb} resume las mejoras obtenidas \cite{ott}.
 
 \begin{table}[t]
 \centering
@@ -434,7 +438,7 @@ Para cumplir el estándar máximo de evaluación y mitigar las debilidades del m
 \midrule
 Parásitos & Capacitancia $2$--$5\text{ pF}$ entre pistas. & Controlados y minimizados. \\
 Contactos & Resistencia variable e intermitente. & Uniones soldadas confiables. \\
-Rechazo EMI & Cables aéreos susceptibles a $60\text{ Hz}$. & Plano de tierra continuo. \\
+Rechazo EMI & Cables aéreos susceptibles a $60\text{ Hz}$. & Pistas cortas y anchas en una capa. \\
 Lazos de masa & Retornos mezclados carga/entrada. & Retorno limpio hacia masa común. \\
 Integración & Frágil; no apta para gabinete. & Compacta con jacks de $3.5\text{ mm}$. \\
 \bottomrule
