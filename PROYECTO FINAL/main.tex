@@ -51,10 +51,10 @@
   \begin{center}
     {\Large\bfseries\color{ieeeblue} Diseño Analítico, Simulación SPICE y Migración a PCB de un Intercomunicador Analógico de Doble Vía Basado en Transistores BJT\par}
     \vspace{0.6em}
-    {\normalsize [Nombre del Autor 1], [Nombre del Autor 2] y [Nombre del Autor 3]\par}
+    {\normalsize Juan José Tobar Álvarez, Jean Sebastian Claros Araujo y David Alejandro Montes Rodríguez\par}
     \vspace{0.2em}
-    {\small\itshape\color{slategray} [Departamento / Facultad de Ingeniería Electrónica], [Nombre de la Institución], [Ciudad, País]\\
-    Correos: [autor1@institucion.edu], [autor2@institucion.edu]\par}
+    {\small\itshape\color{slategray} Facultad de Ingeniería, Universidad Nacional de Colombia, Bogotá, Colombia\\
+    Correos: jutobara@unal.edu.co, jclarosa@unal.edu.co, dmontesr@unal.edu.co\par}
     \vspace{0.8em}
     \noindent\rule{\textwidth}{1.2pt}
   \end{center}
@@ -323,6 +323,7 @@ La Fig.~\ref{fig:tran} muestra el comportamiento esperado en régimen estacionar
 \end{figure}
 
 \section{Ingeniería de Migración: Protoboard a PCB}
+\label{sec:pcb}
 La transición hacia una tarjeta de circuito impreso (PCB) constituye la mejora estructural central del proyecto. En amplificadores de audio que procesan señales de micrófono del orden de milivoltios, la topología física del ensamblaje impacta directamente la relación señal-ruido (SNR) y la estabilidad térmica \cite{ott}. La Tabla~\ref{tab:pcb} sintetiza la comparación técnica entre ambos medios de implementación.
 
 \begin{table}[t]
@@ -350,6 +351,25 @@ Para garantizar la integridad de la señal en el trazado de la nueva PCB, se apl
   \item \textbf{Minimización de nodos de alta impedancia:} Las pistas conectadas a la base de $Q_2$ y al lazo $R_{fb2}$--$R_{fb1}$ se trazaron con longitud mínima para reducir acoplamiento capacitivo de ruido.
   \item \textbf{Desacoplo localizado:} Los condensadores $C_1$ y $C_2$ se ubicaron adyacentes a la entrada de alimentación y al nodo de $R_{\text{bias1}}$, respectivamente, maximizando la atenuación del rizado.
 \end{itemize}
+
+\section{Oportunidades de Mejora}
+A partir de los resultados obtenidos y de la migración a PCB descrita en la Sección~\ref{sec:pcb}, se identifican varias líneas de trabajo para optimizar el desempeño y la implementación física del amplificador.
+
+\subsection{Diseño Preliminar de la PCB}
+La Fig.~\ref{fig:pcb} presenta el diseño preliminar de la tarjeta de circuito impreso, en el cual se materializan las reglas de trazado expuestas en la Sección~\ref{sec:pcb} (plano de tierra continuo, flujo lineal de señal y minimización de nodos de alta impedancia).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{Figuras/pcb_diseno_preliminar.png}
+\caption{Diseño preliminar de la PCB del amplificador.}
+\label{fig:pcb}
+\end{figure}
+
+\subsection{Selección de Transistores Especializados}
+Actualmente se está evaluando reemplazar uno o ambos transistores de propósito general 2N2222A por transistores de audio de amplio uso, como el BC547 o el BC548. Estos dispositivos ofrecen un bajo nivel de ruido y características más favorables para aplicaciones de audio de pequeña señal, lo que podría mejorar la relación señal-ruido (SNR) y reducir aún más la distorsión armónica total (THD) del amplificador.
+
+\subsection{Bypass para Extensión del Cable}
+En el diseño de la PCB se incorporó un \textit{bypass} orientado al uso de un cable de extensión tipo jack 3.5~mm a jack 3.5~mm, pensado para cubrir distancias más largas entre la fuente y la etapa de amplificación. Esta previsión brinda mayor flexibilidad de conexión sin comprometer el funcionamiento del circuito.
 
 \section{Conclusiones}
 El análisis teórico y la configuración de simulación demuestran que el amplificador discreto de dos etapas con transistores 2N2222 cumple rigurosamente los requisitos de un intercomunicador analógico de doble vía. La combinación de una etapa en emisor común estabilizada por realimentación negativa con un seguidor de emisor permite centrar el punto de operación en $V_{E1} \approx 4.43\text{ V}$, ofrecer baja impedancia de salida hacia la carga de $32\,\Omega$ y mantener todos los polos inferiores por debajo de $5\text{ Hz}$.
