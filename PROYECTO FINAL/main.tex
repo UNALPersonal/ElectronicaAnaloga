@@ -44,22 +44,22 @@
 % USUARIO: Reemplazar con el nombre y correo del tercer integrante.
 \author{
 \IEEEauthorblockN{Juan Jos\'e Tobar \'Alvarez}
-\IEEEauthorblockA{Ingenier\'ia Electr\'onica\\
+\IEEEauthorblockA{Ingenier\'ia Mecatr\'onica\\
 Universidad Nacional de Colombia\\
 Bogot\'a, Colombia\\
 jutobara@unal.edu.co}
 \and
 \IEEEauthorblockN{Jean Sebastian Claros Araujo}
-\IEEEauthorblockA{Ingenier\'ia Electr\'onica\\
+\IEEEauthorblockA{Ingenier\'ia El\'ectrica\\
 Universidad Nacional de Colombia\\
 Bogot\'a, Colombia\\
 jclarosa@unal.edu.co}
 \and
-\IEEEauthorblockN{Nombre Estudiante 3}
-\IEEEauthorblockA{Ingenier\'ia Electr\'onica\\
+\IEEEauthorblockN{David Alejandro Montes Rodr\'iguez}
+\IEEEauthorblockA{Ingenier\'ia Mecatr\'onica\\
 Universidad Nacional de Colombia\\
 Bogot\'a, Colombia\\
-correo3@unal.edu.co}
+dmontesr@unal.edu.co}
 }
 
 \maketitle
@@ -276,5 +276,27 @@ $20~\text{mV}$ & $251.80~\text{mV}$ & $12.59~\text{V/V}$ & $990.68~\mu\text{W}$ 
 \end{table}
 
 Los resultados confirman que la ganancia se mantiene constante en $12.6~\text{V/V}$ en todo el rango de entrada sin recorte de se\~nal, manteniendo una distorsi\'on arm\'onica total inferior al $0.63\%$, lo cual garantiza alta inteligibilidad en la transmisi\'on de voz.
+
+\section{Oportunidades de Mejora}
+A partir de los resultados obtenidos en simulaci\'on, se identifican varias l\'ineas de trabajo para optimizar el desempe\~no y la implementaci\'on f\'isica del amplificador.
+
+\subsection{Implementaci\'on en PCB}
+El siguiente paso natural consiste en migrar el circuito desde la etapa de prototipado hacia una placa de circuito impreso (PCB). Esta implementaci\'on reduce las inductancias y capacitancias par\'asitas asociadas al cableado, mejora la integridad de la se\~nal y aporta robustez mec\'anica al conjunto. La Fig.~\ref{fig:pcb} muestra el dise\~no preliminar de la PCB propuesta.
+
+\begin{figure}[htbp]
+\centering
+% USUARIO: cuando tengas la imagen, agrega el archivo pcb_diseno_preliminar.png
+% y reemplaza el bloque "framebox" de abajo por la l\'inea \includegraphics.
+% \includegraphics[width=0.9\linewidth]{pcb_diseno_preliminar.png}
+\framebox[0.9\linewidth]{\rule{0pt}{4cm}\textit{[Dise\~no preliminar de la PCB -- pendiente]}}
+\caption{Dise\~no preliminar de la PCB del amplificador.}
+\label{fig:pcb}
+\end{figure}
+
+\subsection{Selecci\'on de Transistores Especializados}
+Actualmente se est\'a evaluando reemplazar uno o ambos transistores de prop\'osito general 2N2222A por transistores de audio especializados de amplio uso, como el BC547 o el BC548. Estos dispositivos ofrecen un bajo nivel de ruido y caracter\'isticas m\'as favorables para aplicaciones de audio de peque\~na se\~nal, lo que podr\'ia mejorar la relaci\'on se\~nal a ruido y reducir a\'un m\'as la distorsi\'on arm\'onica total del amplificador.
+
+\subsection{Bypass para Extensi\'on del Cable}
+En el dise\~no de la PCB se incorpor\'o un bypass orientado al uso de un cable de extensi\'on tipo jack 3.5~mm a jack 3.5~mm, pensado para cubrir distancias m\'as largas entre la fuente y la etapa de amplificaci\'on. Esta previsi\'on brinda mayor flexibilidad de conexi\'on sin comprometer el funcionamiento del circuito.
 
 \end{document}
