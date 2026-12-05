@@ -188,9 +188,22 @@ De \eqref{eq:thevenin} se obtiene $V_{TH} = 7.0866\text{ V}$ y $R_{TH} = 6.38\te
 \label{fig:ec_esq}
 \end{figure}
 
-El punto de operaci\'on en reposo se obtiene de las mallas DC de entrada y salida mediante \eqref{eq:ib_pol}--\eqref{eq:vce_pol}, con la misma estructura usada en el ECD pero evaluada con los valores de esta etapa.
+La corriente de base y el voltaje colector-emisor en reposo provienen de las mallas DC de entrada y salida:
+\begin{equation}
+I_B = \frac{V_{TH} - V_{BE,\mathrm{on}}}{R_{TH} + (\beta + 1)R_E}
+\label{eq:ib_pol}
+\end{equation}
+\begin{equation}
+V_{CE} = V_{CC} - I_C R_C - I_E R_E
+\label{eq:vce_pol}
+\end{equation}
 % USUARIO (EC): Reemplazar los XX con los resultados de .op en LTspice (referencia teorica con beta=212.58: IB~=0.23 mA, IC~=48.9 mA, IE~=49.2 mA, VE~=4.92 V, VC~=8.51 V, VCE~=3.59 V). Nota: RC=10 ohm y RE=100 ohm fijan un IC muy elevado; confirmar que Q1 permanece en region activa y dentro de IC,max=200 mA antes de dar por buenos estos valores.
-Con $\beta = 212.58$, \eqref{eq:ib_pol}--\eqref{eq:vce_pol} entregan $I_B = 0.231\text{ mA}$, $I_C = 48.893\text{ mA}$, $I_E = 49.123\text{ mA}$, $V_E = 4.889\text{ V}$, $V_C = 8.51\text{ V}$ y $V_{CE} = 3.62\text{ V}$. Los par\'ametros incrementales del modelo h\'ibrido-$\pi$ \cite{sedra2020}, definidos en \eqref{eq:hibridopi}, resultan $g_m = 1.88\text{ S}$, $r_e = 0.509\ \Omega$, $r_\pi = 108.7\ \Omega$ y $r_o = 10\ \Omega$.
+Con $\beta = 212.58$, \eqref{eq:ib_pol}--\eqref{eq:vce_pol} entregan $I_B = 0.231\text{ mA}$, $I_C = 48.893\text{ mA}$, $I_E = 49.123\text{ mA}$, $V_E = 4.889\text{ V}$, $V_C = 8.51\text{ V}$ y $V_{CE} = 3.62\text{ V}$. Los par\'ametros incrementales del modelo h\'ibrido-$\pi$ \cite{sedra2020} se definen como:
+\begin{equation}
+g_m = \frac{I_C}{V_T}, \quad r_e = \frac{1}{g_m}, \quad r_\pi = \frac{\beta}{g_m}, \quad r_o = \frac{V_A}{I_C}
+\label{eq:hibridopi}
+\end{equation}
+De \eqref{eq:hibridopi} resultan $g_m = 1.88\text{ S}$, $r_e = 0.509\ \Omega$, $r_\pi = 108.7\ \Omega$ y $r_o = 10\ \Omega$.
 
 Con $R_{C,\mathrm{eff}} = R_C \parallel R_L$ y el emisor desacoplado por $C_3$, la ganancia y las impedancias de banda media del emisor com\'un corresponden a:
 \begin{equation}
@@ -204,7 +217,14 @@ Z_{\mathrm{out,EC}} &= R_C \parallel r_o \approx R_C
 \end{aligned}
 \label{eq:z_ec}
 \end{equation}
-En \eqref{eq:av_ec}, $R_s = 50\ \Omega$ es la impedancia de salida del generador de se\~nal, cuyo divisor con $Z_{\mathrm{in,EC}}$ atenúa la tensi\'on que llega a la base; por ello la ganancia reportada es la total $v_{\mathrm{out}}/v_s$ referida a la fuente. De \eqref{eq:av_ec}--\eqref{eq:z_ec}, con $R_{C,\mathrm{eff}} = R_C \parallel R_L = 9.99\ \Omega$ y $Z_{\mathrm{in,EC}} = 106.88\ \Omega$, el divisor de entrada vale $Z_{\mathrm{in,EC}}/(R_s + Z_{\mathrm{in,EC}}) = 0.681$, de modo que la ganancia desde la base $-g_m R_{C,\mathrm{eff}} = -18.78\text{ V/V}$ se reduce a $A_{v,\mathrm{EC}} = -12.80\text{ V/V}$ ($22.14\text{ dB}$), con $Z_{\mathrm{out,EC}} = 5.00\ \Omega$, además se espera que debido a que la señal de entrada no es solo comparable, sino mayor al voltaje térmico $VT$, por lo que, al perderse en cierta forma la linealidad dentro del diseño, la ganancia de salida se espera significativamente menor a $-12.80V/V$, lo que hace esperable que se acerque a $\approx 5V/V$ tal como se pide en la guía. Los polos de baja frecuencia asociados a $C_1$ y $C_2$ se ubican en $f_{L1} = [2\pi C_1 (R_s + Z_{\mathrm{in,EC}})]^{-1} = 101.44\text{ Hz}$ y $f_{L2} = [2\pi C_2 (R_L + Z_{\mathrm{out,EC}})]^{-1} = 1.59\text{ Hz}$; el desacoplo $C_3$ introduce adem\'as un cero/polo de emisor que fija el borde inferior real de la banda media, resultando una frecuencia de corte a $-3\text{ dB}$ de $f_{L,\mathrm{EC}} = 101.46\text{ Hz}$. Al estar $R_E$ desacoplada en AC, la se\~nal incide directamente sobre la uni\'on base-emisor, de modo que el l\'imite estricto de peque\~na se\~nal ($|v_{be}| \le 5\text{ mV}$), referido a la fuente a trav\'es del mismo divisor, fija $|v_s| \le 7.34\text{ mV}_p$ ($14.68\text{ mV}_{pp}$). En gran se\~nal, la funci\'on de transferencia te\'orica $v_{\mathrm{out}}(v_{\mathrm{in}})$ tiene pendiente $A_{v,\mathrm{EC}}$, acotada por corte en $+0.49\text{ V}$ y por saturaci\'on en $-3.42\text{ V}$.
+En \eqref{eq:av_ec}, $R_s = 50\ \Omega$ es la impedancia de salida del generador de se\~nal, cuyo divisor con $Z_{\mathrm{in,EC}}$ atenúa la tensi\'on que llega a la base; por ello la ganancia reportada es la total $v_{\mathrm{out}}/v_s$ referida a la fuente. De \eqref{eq:av_ec}--\eqref{eq:z_ec}, con $R_{C,\mathrm{eff}} = R_C \parallel R_L = 9.99\ \Omega$ y $Z_{\mathrm{in,EC}} = 106.88\ \Omega$, el divisor de entrada vale $Z_{\mathrm{in,EC}}/(R_s + Z_{\mathrm{in,EC}}) = 0.681$, de modo que la ganancia desde la base $-g_m R_{C,\mathrm{eff}} = -18.78\text{ V/V}$ se reduce a $A_{v,\mathrm{EC}} = -12.80\text{ V/V}$ ($22.14\text{ dB}$), con $Z_{\mathrm{out,EC}} = 5.00\ \Omega$, además se espera que debido a que la señal de entrada no es solo comparable, sino mayor al voltaje térmico $VT$, por lo que, al perderse en cierta forma la linealidad dentro del diseño, la ganancia de salida se espera significativamente menor a $-12.80V/V$, lo que hace esperable que se acerque a $\approx 5V/V$ tal como se pide en la guía. Los polos de baja frecuencia asociados a $C_1$ y $C_2$ se ubican en $f_{L1} = [2\pi C_1 (R_s + Z_{\mathrm{in,EC}})]^{-1} = 101.44\text{ Hz}$ y $f_{L2} = [2\pi C_2 (R_L + Z_{\mathrm{out,EC}})]^{-1} = 1.59\text{ Hz}$; el desacoplo $C_3$ introduce adem\'as un cero/polo de emisor que fija el borde inferior real de la banda media, resultando una frecuencia de corte a $-3\text{ dB}$ de $f_{L,\mathrm{EC}} = 101.46\text{ Hz}$.
+\\
+ Al estar $R_E$ desacoplada en AC, la se\~nal incide directamente sobre la uni\'on base-emisor, por lo que el l\'imite estricto de peque\~na se\~nal impone $|v_{be}| \le 5\text{ mV}$ en la base; referido a la fuente a trav\'es del divisor de entrada, el m\'aximo admisible es:
+\begin{equation}
+|v_s|_{\max} = 5\text{ mV}\,\frac{R_s + Z_{\mathrm{in,EC}}}{Z_{\mathrm{in,EC}}}
+\label{eq:vlin_ec}
+\end{equation}
+Evaluando \eqref{eq:vlin_ec} con $R_s = 50\ \Omega$ y $Z_{\mathrm{in,EC}} = 106.88\ \Omega$ se obtiene el factor $1.468$, de modo que el l\'imite en la base $|v_b| \le 5\text{ mV}_p$ ($10\text{ mV}_{pp}$) corresponde a $|v_s| \le 7.34\text{ mV}_p$ ($14.68\text{ mV}_{pp}$) en el generador. En gran se\~nal, la funci\'on de transferencia te\'orica $v_{\mathrm{out}}(v_{\mathrm{in}})$ tiene pendiente $A_{v,\mathrm{EC}}$, acotada por corte en $+0.49\text{ V}$ y por saturaci\'on en $-3.42\text{ V}$.
 
 \subsection{Amplificador en configuraci\'on emisor com\'un degenerado}
 
@@ -234,21 +254,7 @@ El amplificador ECD (Fig.~\ref{fig:ecd_esq}) emplea $V_{CC} = 12\text{ V}$, $R_{
 \label{fig:ecd_esq}
 \end{figure}
 
-La corriente de base y el voltaje colector-emisor en reposo provienen de las mallas DC de entrada y salida:
-\begin{equation}
-I_B = \frac{V_{TH} - V_{BE,\mathrm{on}}}{R_{TH} + (\beta + 1)R_E}
-\label{eq:ib_pol}
-\end{equation}
-\begin{equation}
-V_{CE} = V_{CC} - I_C R_C - I_E R_E
-\label{eq:vce_pol}
-\end{equation}
-Con $\beta = 212.58$, \eqref{eq:ib_pol}--\eqref{eq:vce_pol} entregan $I_B = 7.68\ \mu\text{A}$, $I_C = 1.633\text{ mA}$, $I_E = 1.641\text{ mA}$, $V_E = 0.771\text{ V}$, $V_C = 6.610\text{ V}$ y $V_{CE} = 5.839\text{ V}$ (punto $Q$ centrado). Los par\'ametros incrementales del modelo h\'ibrido-$\pi$ \cite{sedra2020} se definen como:
-\begin{equation}
-g_m = \frac{I_C}{V_T}, \quad r_e = \frac{1}{g_m}, \quad r_\pi = \frac{\beta}{g_m}, \quad r_o = \frac{V_A}{I_C}
-\label{eq:hibridopi}
-\end{equation}
-De \eqref{eq:hibridopi} resulta $g_m = 63.17\text{ mS}$, $r_e = 15.83\ \Omega$, $r_\pi = 3.365\text{ k}\Omega$ y $r_o = 61.24\text{ k}\Omega$. Con $R_{C,\mathrm{eff}} = R_C \parallel R_L = 2.481\text{ k}\Omega$ y $\alpha = \beta/(\beta+1)$, la ganancia y las impedancias de banda media corresponden a:
+La corriente de base y el voltaje colector-emisor en reposo provienen de las mallas DC de entrada y salida \eqref{eq:ib_pol}--\eqref{eq:vce_pol}. Con $\beta = 212.58$ entregan $I_B = 7.68\ \mu\text{A}$, $I_C = 1.633\text{ mA}$, $I_E = 1.641\text{ mA}$, $V_E = 0.771\text{ V}$, $V_C = 6.610\text{ V}$ y $V_{CE} = 5.839\text{ V}$ (punto $Q$ centrado). Los par\'ametros incrementales del modelo h\'ibrido-$\pi$ \eqref{eq:hibridopi} resultan $g_m = 63.17\text{ mS}$, $r_e = 15.83\ \Omega$, $r_\pi = 3.365\text{ k}\Omega$ y $r_o = 61.24\text{ k}\Omega$. Con $R_{C,\mathrm{eff}} = R_C \parallel R_L = 2.481\text{ k}\Omega$ y $\alpha = \beta/(\beta+1)$, la ganancia y las impedancias de banda media corresponden a:
 \begin{equation}
 A_{v,\mathrm{ECD}} = -\frac{\alpha R_{C,\mathrm{eff}}}{r_e + R_E}
 \label{eq:av_ecd}
@@ -481,16 +487,54 @@ La Fig.~\ref{fig:casc_sim} presenta la validaci\'on AC y de transferencia de la 
 \end{figure}
 
 % =========================================================================
-% IV. MONTAJE (COMENTADO POR SER PRE-INFORME)
-% Nota: \stepcounter{section} conserva la numeracion fija V para Analisis
-% de resultados. Eliminar \stepcounter{section} si se prefiere numeracion continua.
 % =========================================================================
-% \section{Montaje}
-% Montaje sobre protoboard con transistores 2N3904 caracterizados, resistencias,
-% capacitores de 10 uF y 100 uF, fuente DC, generador de senales, osciloscopio
-% (sondas x10) y multimetro. Insertar fotografias del montaje y mediciones DC/AC.
+% IV. MONTAJE
+% =========================================================================
+\section{Montaje}
 
-\stepcounter{section}
+El montaje experimental se realiz\'o sobre protoboard empleando los transistores \textbf{2N3904} previamente caracterizados, resistencias en su mayoría de tolerancia de $1\%$ y $1/4\text{ W}$, además de capacitores de $10\ \mu\text{F}$ de los valores de dise\~no, alimentados con fuente DC regulada en la primera sesión de modelo \textbf{SIGLENT SP3303X} (con la cual se midieron las configuraciones de emisor común, colector común y configuración en cascada) y para la segunda sesión (medición de la configuración de emisor común degenerado) de modelo \textbf{OWON ODP3033}, mientras que en ambas sesiones los circuitos fueron excitados mediante generador de se\~nales \textbf{RIGOL DG4062}, y medidos usando osciloscopio \textbf{RIGOL DHO812} con sondas atenuadas del laboratorio. Además de mult\'imetros marca \textbf{OWON} del laboratorio para las mediciones DC y AC. Las Figuras~\ref{fig:montaje_ec}--\ref{fig:montaje_casc} documentan los cuatro circuitos ensamblados en el orden de an\'alisis según la guía.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{montaje_emisor_comun.jpg}
+\caption{Montaje f\'isico del amplificador en configuraci\'on emisor com\'un.}
+\label{fig:montaje_ec}
+\end{figure}
+\textbf{Nota de montaje:} En este caso se ajustó la resistencia de colector del diseño a 20$\Omega$ debido a que la ganancia era ligeramente inferior a la mitad de la esperada, esto debido a la suposición respecto a la linealidad en el diseño.
+% USUARIO: Comentario sobre el montaje de emisor comun.
+\vspace{2\baselineskip}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{montaje_emisor_degenerado.jpg}
+\caption{Montaje f\'isico del amplificador en configuraci\'on emisor com\'un degenerado.}
+\label{fig:montaje_ecd}
+\end{figure}
+
+% USUARIO: Comentario sobre el montaje de emisor comun degenerado.
+\vspace{2\baselineskip}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\linewidth]{montaje_colector_comun.jpg}
+\caption{Montaje f\'isico del amplificador en configuraci\'on colector com\'un.}
+\label{fig:montaje_cc}
+\end{figure}
+
+% USUARIO: Comentario sobre el montaje de colector comun.
+\vspace{2\baselineskip}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{montaje_cascada.jpg}
+\caption{Montaje f\'isico del amplificador en configuraci\'on en cascada (EC--CC).}
+\label{fig:montaje_casc}
+\end{figure}
+
+% USUARIO: Comentario sobre el montaje en cascada.
+\vspace{2\baselineskip}
+
 \section{An\'alisis de resultados}
 
 La concordancia entre los modelos anal\'iticos y las simulaciones se cuantifica mediante el error relativo porcentual:
