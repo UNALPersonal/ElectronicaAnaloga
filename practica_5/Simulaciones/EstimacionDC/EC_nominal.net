@@ -1,0 +1,11 @@
+* Punto de operacion DC estimado - montaje EC
+V1 vcc 0 9.0
+RB1 vcc b 8245.61
+RB2 b 0 33000
+RE e 0 100
+RC vcc c 20
+Q1 c b e 0 2N3904_LAB
+.model 2N3904_LAB ako:2N3904 Bf=212.58
+.lib standard.bjt
+.op
+.end

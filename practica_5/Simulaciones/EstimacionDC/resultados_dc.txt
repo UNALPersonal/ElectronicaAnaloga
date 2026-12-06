@@ -1,0 +1,35 @@
+== EC  (RB1 = 8245.6 ohm, 32 combinaciones de tolerancia)
+  VB     nominal =    5.5807   min =    5.4929   max =    5.6664   +/- 0.0879
+  VE     nominal =    4.8136   min =    4.7261   max =    4.8989   +/- 0.0875
+  VC     nominal =    8.0422   min =    8.0110   max =    8.0731   +/- 0.0312
+  VCE    nominal =    3.2286   min =    3.1266   max =    3.3332   +/- 0.1047
+  IC_mA  nominal =   47.8905   min =   46.8101   max =   48.9624   +/- 1.0804
+  IB_uA  nominal =  245.5618   min =  239.2288   max =  251.8771   +/- 6.3330
+== ECD  (RB1 = 47000.0 ohm, 16 combinaciones de tolerancia)
+  VB     nominal =    1.4712   min =    1.4462   max =    1.4966   +/- 0.0254
+  VE     nominal =    0.8032   min =    0.7788   max =    0.8280   +/- 0.0248
+  VC     nominal =    6.3859   min =    6.1063   max =    6.6547   +/- 0.2796
+  VCE    nominal =    5.5827   min =    5.2798   max =    5.8745   +/- 0.3029
+  IC_mA  nominal =    1.7012   min =    1.6360   max =    1.7685   +/- 0.0672
+  IB_uA  nominal =    7.6588   min =    7.3442   max =    7.9852   +/- 0.3263
+== CC  (RB1 = 47000.0 ohm, 4 combinaciones de tolerancia)
+  VB     nominal =    6.8553   min =    6.7991   max =    6.9114   +/- 0.0562
+  VE     nominal =    6.1841   min =    6.1282   max =    6.2399   +/- 0.0560
+  VC     nominal =   12.0000   min =   12.0000   max =   12.0000   +/- 0.0000
+  VCE    nominal =    5.8159   min =    5.7601   max =    5.8718   +/- 0.0560
+  IC_mA  nominal =    1.9239   min =    1.9065   max =    1.9412   +/- 0.0174
+  IB_uA  nominal =    8.6467   min =    8.5636   max =    8.7298   +/- 0.0832
+== CASC_Q1  (RB1 = 39000.0 ohm, 16 combinaciones de tolerancia)
+  VB     nominal =    2.3877   min =    2.3500   max =    2.4258   +/- 0.0381
+  VE     nominal =    1.7195   min =    1.6822   max =    1.7573   +/- 0.0378
+  VC     nominal =    7.3782   min =    7.1863   max =    7.5633   +/- 0.1918
+  VCE    nominal =    5.6587   min =    5.4309   max =    5.8793   +/- 0.2277
+  IC_mA  nominal =    1.7118   min =    1.6598   max =    1.7653   +/- 0.0535
+  IB_uA  nominal =    7.7010   min =    7.4505   max =    7.9596   +/- 0.2586
+== CASC_Q2  (RB1 = 47000.0 ohm, 8 combinaciones de tolerancia)
+  VB     nominal =    6.8624   min =    6.8038   max =    6.9207   +/- 0.0585
+  VE     nominal =    6.1919   min =    6.1334   max =    6.2502   +/- 0.0585
+  VC     nominal =   12.0000   min =   12.0000   max =   12.0000   +/- 0.0000
+  VCE    nominal =    5.8081   min =    5.7498   max =    5.8666   +/- 0.0585
+  IC_mA  nominal =    1.8679   min =    1.8335   max =    1.9030   +/- 0.0351
+  IB_uA  nominal =    8.3947   min =    8.2348   max =    8.5576   +/- 0.1629
