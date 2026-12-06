@@ -15,7 +15,7 @@
 \usepackage[american]{circuitikz}
 \usetikzlibrary{babel}
 
-\graphicspath{{./}{./Figuras/}}
+\graphicspath{{./}{./Figuras/}{./figuras experimentales/}}
 
 % Fuerza "Tabla", "Fig." y "Palabras clave" incluso con babel en espanol
 \addto\captionsspanish{%
@@ -382,7 +382,7 @@ De \eqref{eq:av_casc}--\eqref{eq:z_casc} se obtiene $A_{v,\mathrm{casc}} = -151.
 f_{L,\mathrm{dom}} = \frac{1}{2\pi C_3 (R_{E1} \parallel r_{e1})}
 \label{eq:fl_casc}
 \end{equation}
-Evaluando \eqref{eq:fl_casc} resulta $f_{L,\mathrm{dom}} = 104.9\text{ Hz}$. Como $R_{E1}$ est\'a desacoplada en AC, la se\~nal de entrada incide directamente sobre la uni\'on base-emisor de $Q_1$; as\'i, el criterio lineal $|v_{be1}| \ll V_T$ fija el m\'aximo de entrada sin distorsi\'on en $|v_{\mathrm{in}}| \le 5\text{ mV}_p$, es decir, $V_{\mathrm{in,max}} = 10\text{ mV}_{pp}$ \cite{sedra2020}. En gran se\~nal, el recorte ocurre por corte de $Q_1$ en $+4.11\text{ V}$ y por corte de $Q_2$ en $-4.63\text{ V}$. La Tabla~\ref{tab:resumen_teo} resume los par\'ametros anal\'iticos dise\~nados.
+Evaluando \eqref{eq:fl_casc} resulta $f_{L,\mathrm{dom}} = 104.9\text{ Hz}$. Como $R_{E1}$ est\'a desacoplada en AC, la se\~nal de entrada incide directamente sobre la uni\'on base-emisor de $Q_1$; as\'i, el criterio lineal $|v_{be1}| \ll V_T$ fija el m\'aximo de entrada sin distorsi\'on en $|v_{\mathrm{in}}| \le 5\text{ mV}_p$, es decir, $V_{\mathrm{in,max}} = 10\text{ mV}_{pp}$ \cite{sedra2020}. En gran se\~nal, el recorte ocurre por corte de $Q_1$ en $+4.11\text{ V}$ y por corte de $Q_2$ en $-4.63\text{ V}$. La Tabla~\ref{tab:teorico} resume los par\'ametros anal\'iticos dise\~nados.
 
 \begin{table}[htbp]
 \centering
@@ -554,7 +554,31 @@ El montaje experimental se realiz\'o sobre protoboard empleando los transistores
 \vspace{2\baselineskip}
 
 
+La Fig.~\ref{fig:exp_vin_vout} presenta las formas de onda experimentales de entrada ($V_{\mathrm{in}}$, canal CH2) y salida ($V_{\mathrm{out}}$, canal CH1) capturadas en el osciloscopio a una frecuencia de prueba de $f = 10.00\text{ kHz}$ para las cuatro topolog\'ias implementadas en protoboard. En la configuraci\'on de emisor com\'un (Fig.~\ref{fig:exp_ec_tran}), ante una excitaci\'on de $V_{\mathrm{in}} = 44.2\text{ mV}_{pp}$ se registra una salida de $V_{\mathrm{out}} = 196.4\text{ mV}_{pp}$, correspondiente a $|A_v| = 4.44\text{ V/V}$ ($13.0\text{ dB}$) con un desfase de $-152.2^\circ$. Para el emisor com\'un degenerado (Fig.~\ref{fig:exp_ecd_tran}), con $V_{\mathrm{in}} = 49.7\text{ mV}_{pp}$ se obtiene $V_{\mathrm{out}} = 244.6\text{ mV}_{pp}$, alcanzando $|A_v| = 4.93\text{ V/V}$ ($13.8\text{ dB}$) y una inversi\'on de fase pr\'acticamente ideal de $179.2^\circ$. Por su parte, el seguidor de emisor en colector com\'un (Fig.~\ref{fig:exp_cc_tran}) confirma ganancia unitaria sin inversi\'on ($|A_v| = 0.997\text{ V/V}$ o $-0.03\text{ dB}$, con $\Delta\phi = -0.1^\circ$) al registrar $V_{\mathrm{out}} = 198.1\text{ mV}_{pp}$ frente a $V_{\mathrm{in}} = 198.7\text{ mV}_{pp}$. Finalmente, el montaje en cascada (Fig.~\ref{fig:exp_casc_tran}) entrega $V_{\mathrm{out}} = 226.4\text{ mV}_{pp}$ para $V_{\mathrm{in}} = 46.1\text{ mV}_{pp}$, equivalente a $|A_v| = 4.91\text{ V/V}$ ($13.8\text{ dB}$) con un desfase de $-150.2^\circ$.
 
+\begin{figure}[htbp]
+\centering
+\subfloat[Emisor com\'un ($|A_v| = 4.44\text{ V/V}$, $-152.2^\circ$).]{\includegraphics[width=0.485\linewidth]{emisor_comun_Vin_Vout.png}\label{fig:exp_ec_tran}}\hfill
+\subfloat[Emisor degenerado ($|A_v| = 4.93\text{ V/V}$, $179.2^\circ$).]{\includegraphics[width=0.485\linewidth]{emisor_degenerado_Vin_Vout.png}\label{fig:exp_ecd_tran}}\\[2pt]
+\subfloat[Colector com\'un ($|A_v| = 0.997\text{ V/V}$, $-0.1^\circ$).]{\includegraphics[width=0.485\linewidth]{colector_comun_2_Vin_Vout.png}\label{fig:exp_cc_tran}}\hfill
+\subfloat[Cascada ($|A_v| = 4.91\text{ V/V}$, $-150.2^\circ$).]{\includegraphics[width=0.485\linewidth]{cascada_Vin_Vout.png}\label{fig:exp_casc_tran}}
+\caption{Curvas experimentales de voltaje de entrada ($V_{\mathrm{in}}$) y salida ($V_{\mathrm{out}}$) medidas a $10.00\text{ kHz}$ para cada configuraci\'on.}
+\label{fig:exp_vin_vout}
+\end{figure}
+
+
+
+La Fig.~\ref{fig:exp_transferencia} muestra las curvas experimentales de transferencia ($V_{\mathrm{out}}$ vs. $V_{\mathrm{in}}$) y su ajuste senoidal a $f = 10.00\text{ kHz}$. Mientras que el emisor com\'un (Fig.~\ref{fig:exp_ec_trans}, $|A_v| = 4.44\text{ V/V}$) y la cascada (Fig.~\ref{fig:exp_casc_trans}, $|A_v| = 4.91\text{ V/V}$) describen trayectorias el\'ipticas inclinadas debido a sus desfases de $-152.2^\circ$ y $-150.2^\circ$, el emisor degenerado (Fig.~\ref{fig:exp_ecd_trans}, $|A_v| = 4.93\text{ V/V}$, $179.2^\circ$) y el colector com\'un (Fig.~\ref{fig:exp_cc_trans}, $|A_v| = 0.997\text{ V/V}$, $-0.1^\circ$) colapsan en rectas de pendiente negativa y positiva, respectivamente, confirmando operaci\'on lineal sin recorte en los cuatro montajes.
+
+\begin{figure}[htbp]
+\centering
+\subfloat[Emisor com\'un ($|A_v| = 4.44\text{ V/V}$, $-152.2^\circ$).]{\includegraphics[width=0.485\linewidth]{emisor_comun_transferencia.png}\label{fig:exp_ec_trans}}\hfill
+\subfloat[Emisor degenerado ($|A_v| = 4.93\text{ V/V}$, $179.2^\circ$).]{\includegraphics[width=0.485\linewidth]{emisor_degenerado_transferencia.png}\label{fig:exp_ecd_trans}}\\[2pt]
+\subfloat[Colector com\'un ($|A_v| = 0.997\text{ V/V}$, $-0.1^\circ$).]{\includegraphics[width=0.485\linewidth]{colector_comun_2_transferencia.png}\label{fig:exp_cc_trans}}\hfill
+\subfloat[Cascada ($|A_v| = 4.91\text{ V/V}$, $-150.2^\circ$).]{\includegraphics[width=0.485\linewidth]{cascada_transferencia.png}\label{fig:exp_casc_trans}}
+\caption{Curvas experimentales de transferencia $V_{\mathrm{out}}$ vs. $V_{\mathrm{in}}$ medidas a $10.00\text{ kHz}$ para cada configuraci\'on.}
+\label{fig:exp_transferencia}
+\end{figure}
 
 
 
