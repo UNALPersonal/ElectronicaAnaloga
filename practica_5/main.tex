@@ -387,19 +387,18 @@ Evaluando \eqref{eq:fl_casc} resulta $f_{L,\mathrm{dom}} = 104.9\text{ Hz}$. Com
 \begin{table}[htbp]
 \centering
 \caption{Resumen de par\'ametros te\'oricos calculados ($\beta = 212.58$, $V_{CC} = 12\text{ V}$, $R_L = 10\text{ k}\Omega$).}
-\label{tab:resumen_teo}
+\label{tab:teorico}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Etapa & $I_C$ (mA) & $V_{CE}$ (V) & $|A_v|$ (V/V) & $Z_{\mathrm{in}}$ (k$\Omega$) & $Z_{\mathrm{out}}$ ($\Omega$) & $V_{\mathrm{in,lin}}$ \\
 \midrule
-% USUARIO (EC): Descomentar y completar al agregar Emisor Comun:
-% EC & $I_C$ & $V_{CE}$ & $5.00$ & $Z_{\mathrm{in}}$ & $Z_{\mathrm{out}}$ & $\le 10\text{ mV}_{pp}$ \\
-ECD & $1.633$ & $5.839$ & $5.08$ & $5.62$ & $3\,300$ & $\le 306\text{ mV}_{pp}$ \\
-CC & $1.856$ & $5.847$ & $0.994$ & $26.41$ & $13.87$ & $\le 1.79\text{ V}_{pp}^{\mathrm{a}}$ \\
-Cascada & $1.678$/$1.856$ & $5.783$/$5.847$ & $151.87$ & $2.32$ & $25.26$ & $\le 10\text{ mV}_{pp}$ \\
+EC & $48.893$ & $3.62$ & $12.80$ & $0.107$ & $5.00$ & $\le 14.68\text{ mV}_{pp}$ \\
+ECD & $1.633$ & $5.839$ & $5.08$ & $5.62$ & $3.300$ & $< 306\text{ mV}_{pp}$ \\
+CC & $1.856$ & $5.847$ & $0.994$ & $26.41$ & $13.87$ & $\le 1.79\text{ V}_{pp}^{a}$ \\
+Cascada & $1.678/1.856$ & $5.783/5.847$ & $151.87$ & $2.32$ & $25.26$ & $\le 10\text{ mV}_{pp}$ \\
 \bottomrule
-\multicolumn{7}{l}{\footnotesize $^{\mathrm{a}}$L\'imite estricto de peque\~na se\~nal ($|v_{be}| \le 5\text{ mV}$); recorte en gran se\~nal: $9.26\text{ V}_{pp}$ sim.}
+\multicolumn{7}{@{}l}{\footnotesize $^{a}$L\'imite estricto de peque\~na se\~nal ($|v_{be}|\le 5\text{ mV}$); recorte en gran se\~nal: $9.26\text{ V}_{pp}$ sim.}
 \end{tabular}%
 }
 \end{table}
@@ -437,6 +436,25 @@ La Fig.~\ref{fig:caract_sim} consolida el barrido SPICE de $R$ entre $1\ \Omega$
 % \caption{Resultados de simulaci\'on en LTspice del amplificador en configuraci\'on emisor com\'un.}
 % \label{fig:ec_sim}
 % \end{figure}
+
+
+\subsection{Amplificador en configuraci\'on emisor com\'un}
+
+El an\'alisis \texttt{.op} del amplificador en emisor com\'un (Fig.~\ref{fig:ec_esq}) entreg\'o $I_B = 0.242\text{ mA}$, $I_C = 47.517\text{ mA}$, $I_E = 47.759\text{ mA}$, $V_B = 5.543\text{ V}$, $V_E = 4.776\text{ V}$, $V_C = 8.525\text{ V}$ y $V_{CE} = 3.749\text{ V}$ ($V_{BE} = 0.767\text{ V}$), confirmando la polarizaci\'on del transistor en regi\'on activa directa.
+
+La Fig.~\ref{fig:ec_sim} consolida las validaciones AC y de transferencia del emisor com\'un. En el transitorio a $10.00\text{ kHz}$ con $V_{\mathrm{in}} = 50.0\text{ mV}_{pp}$ (Fig.~\ref{fig:ec_tran}) se obtiene una salida senoidal de $V_{\mathrm{out}} = 274.6\text{ mV}_{pp}$, equivalente a $|A_v| = 5.49\text{ V/V}$ ($14.8\text{ dB}$) con un desfase de $-118.0^\circ$ debido a la proximidad de la frecuencia de prueba respecto al polo inferior. La prueba de impedancia de entrada a $10.00\text{ kHz}$ (Fig.~\ref{fig:ec_zin}) registra $V_{\mathrm{in}} = 49.97\text{ mV}_{pp}$ e $I_{\mathrm{in}} = I(C_1) = 159.06\ \mu\text{A}_{pp}$, arrojando $|Z_{\mathrm{in}}| = 314.2\ \Omega$. En la curva de transferencia din\'amica $V_{\mathrm{out}}$ vs. $V_{\mathrm{in}}$ a $10\text{ kHz}$ (Fig.~\ref{fig:ec_trans}), el trazo describe una trayectoria el\'iptica acorde al desfase de $-118.0^\circ$ sin recorte y con pendiente equivalente $|A_v| = 5.49\text{ V/V}$. Finalmente, el diagrama de Bode de magnitud (Fig.~\ref{fig:ec_bode_mag}) muestra una ganancia m\'axima en banda media de $21.74\text{ dB}$ ($12.2\text{ V/V}$ hacia $575\text{ kHz}$), nivel $-3\text{ dB}$ en $18.74\text{ dB}$, corte inferior $f_L = 19.88\text{ kHz}$ y corte superior $f_H = 16.73\text{ MHz}$ ($BW \approx 16.71\text{ MHz}$), verificando a $10\text{ kHz}$ una ganancia de $14.81\text{ dB}$ ($5.50\text{ V/V}$) y fase de $-117.6^\circ$.
+
+\begin{figure}[htbp]
+\centering
+\subfloat[Transitorio ($10\text{ kHz}$, $|A_v| = 5.49$).]{\includegraphics[width=0.485\linewidth]{sim_emisor_comun_Vin_Vout.png}\label{fig:ec_tran}}\hfill
+\subfloat[Entrada ($|Z_{\mathrm{in}}| = 314.2\ \Omega$).]{\includegraphics[width=0.485\linewidth]{emisor_comun_Zin.png}\label{fig:ec_zin}}\\[2pt]
+\subfloat[Transferencia $V_{\mathrm{out}}$ vs. $V_{\mathrm{in}}$ ($10\text{ kHz}$).]{\includegraphics[width=0.485\linewidth]{sim_emisor_comun_transferencia.png}\label{fig:ec_trans}}\hfill
+\subfloat[Bode ($BW \approx 16.71\text{ MHz}$).]{\includegraphics[width=0.485\linewidth]{emisor_comun_Bode.png}\label{fig:ec_bode_mag}}
+\caption{Resultados de simulaci\'on en LTspice del amplificador en configuraci\'on emisor com\'un.}
+\label{fig:ec_sim}
+\end{figure}
+
+
 
 \subsection{Amplificador en configuraci\'on emisor com\'un degenerado}
 
@@ -535,6 +553,13 @@ El montaje experimental se realiz\'o sobre protoboard empleando los transistores
 % USUARIO: Comentario sobre el montaje en cascada.
 \vspace{2\baselineskip}
 
+
+
+
+
+
+
+
 \section{An\'alisis de resultados}
 
 La concordancia entre los modelos anal\'iticos y las simulaciones se cuantifica mediante el error relativo porcentual:
@@ -558,12 +583,15 @@ Caract. $R_{\mathrm{frontera}}$ & $4.69$ & $3.60$ & $23.24$ & k$\Omega$ \\
 Caract. $V_{CE}$ ($10\text{ k}\Omega$) & $5.40$ & $5.50$ & $1.85$ & V \\
 Caract. $V_{CE}$ ($100\text{ k}\Omega$) & $9.54$ & $9.50$ & $0.42$ & V \\
 \midrule
-% USUARIO (EC): Descomentar y completar al agregar Emisor Comun:
-% EC $I_C$ (\texttt{.op}) & -- & -- & -- & mA \\
-% EC $V_{CE}$ (\texttt{.op}) & -- & -- & -- & V \\
-% EC $|A_v|$ & $5.00$ & -- & -- & V/V \\
-% EC $Z_{\mathrm{in}}$ & -- & -- & -- & k$\Omega$ \\
-% \midrule
+EC $I_C$ (\texttt{.op}) & $48.893$ & $47.517$ & $2.81$ & mA \\
+EC $V_{CE}$ (\texttt{.op}) & $3.620$ & $3.749$ & $3.56$ & V \\
+EC $|A_v|$ (banda media) & $12.80$ & $12.20$ & $4.69$ & V/V \\
+EC $|A_v|$ ($10\text{ kHz}$) & $5.36$ & $5.49$ & $2.43$ & V/V \\
+EC $|Z_{\mathrm{in}}|$ (banda media / $10\text{ kHz}$) & $0.107$ & $0.314$ & -- & k$\Omega$ \\
+EC $f_L$ ($-3\text{ dB}$) & $21.63$ & $19.88$ & $8.09$ & kHz \\
+EC $V_{\mathrm{out,max}}$ (corte) & $+0.49$ & $+0.48$ & $2.04$ & V \\
+EC $V_{\mathrm{out,min}}$ (sat.) & $-3.42$ & $-3.02$ & $11.70$ & V \\
+\midrule
 ECD $I_C$ (\texttt{.op}) & $1.633$ & $1.701$ & $4.18$ & mA \\
 ECD $V_{CE}$ (\texttt{.op}) & $5.839$ & $5.583$ & $4.39$ & V \\
 ECD $|A_v|$ (tran. y Bode) & $5.08$ & $5.08$ & $0.00$ & V/V \\
@@ -591,6 +619,7 @@ Cascada $f_L$ & $104.9$ & $106.7$ & $1.72$ & Hz \\
 Cascada $V_{\mathrm{out,max}}$ & $+4.11$ & $+4.12$ & $0.24$ & V \\
 Cascada $V_{\mathrm{out,min}}$ & $-4.63$ & $-4.66$ & $0.65$ & V \\
 \bottomrule
+\multicolumn{5}{@{}l}{\footnotesize $^{a}$Te\'orico en banda media ($f \gg f_L$); simulado a $10\text{ kHz} < f_L$, donde $|X_{C3}| = 1.59\ \Omega$ eleva $|Z_{\mathrm{in}}|$.}
 \end{tabular}%
 }
 \end{table}
