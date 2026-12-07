@@ -515,48 +515,19 @@ Cabe recalcar que en la Tabla~\ref{tab:ganancia_frec} se comparan los valores ex
 % =========================================================================
 \section{Montaje y resultados experimentales}
 
-El montaje experimental se realiz\'o sobre protoboard empleando los transistores \textbf{2N3904} previamente caracterizados, resistencias en su mayoría de tolerancia de $1\%$ y $1/4\text{ W}$, además de capacitores de $10\ \mu\text{F}$ de los valores de dise\~no, alimentados con fuente DC regulada en la primera sesión de modelo \textbf{SIGLENT SP3303X} (con la cual se midieron las configuraciones de emisor común, colector común y configuración en cascada) y para la segunda sesión (medición de la configuración de emisor común degenerado) de modelo \textbf{OWON ODP3033}, mientras que en ambas sesiones los circuitos fueron excitados mediante generador de se\~nales \textbf{RIGOL DG4062}, y medidos usando osciloscopio \textbf{RIGOL DHO812} con sondas atenuadas del laboratorio. Además de mult\'imetros marca \textbf{OWON} del laboratorio para las mediciones DC y AC. Las Figuras~\ref{fig:montaje_ec}--\ref{fig:montaje_casc} documentan los cuatro circuitos ensamblados en el orden de an\'alisis según la guía.
+El montaje experimental se realiz\'o sobre protoboard empleando los transistores \textbf{2N3904} previamente caracterizados, resistencias en su mayoría de tolerancia de $1\%$ y $1/4\text{ W}$, además de capacitores de $10\ \mu\text{F}$ de los valores de dise\~no, alimentados con fuente DC regulada en la primera sesión de modelo \textbf{SIGLENT SP3303X} (con la cual se midieron las configuraciones de emisor común, colector común y configuración en cascada) y para la segunda sesión (medición de la configuración de emisor común degenerado) de modelo \textbf{OWON ODP3033}, mientras que en ambas sesiones los circuitos fueron excitados mediante generador de se\~nales \textbf{RIGOL DG4062}, y medidos usando osciloscopio \textbf{RIGOL DHO812} con sondas atenuadas del laboratorio. Además de mult\'imetros marca \textbf{OWON} del laboratorio para las mediciones DC y AC. La Fig.~\ref{fig:montaje} documenta los cuatro circuitos ensamblados en el orden de an\'alisis según la guía. En el emisor com\'un se ajustó la resistencia de colector del diseño a $20\ \Omega$ porque la ganancia resultaba algo inferior a la mitad de la esperada, consecuencia de la suposici\'on de linealidad del diseño; adem\'as se reemplazó la resistencia de $8.1\text{ k}\Omega$ por un paralelo equivalente y la de $30\text{ k}\Omega$ por una de valor nominal $33\text{ k}\Omega$. El resto de montajes se realizaron con los valores de diseño.
 
-
-\begin{figure}[htbp]
+\begin{figure}[tb]
 \centering
-\includegraphics[width=0.72\linewidth]{montaje_emisor_comun.jpg}
-\caption{Montaje f\'isico del amplificador en configuraci\'on emisor com\'un.}
-\label{fig:montaje_ec}
-\end{figure}
-\textbf{Nota de montaje:} En este caso se ajustó la resistencia de colector del diseño a 20$\Omega$ debido a que la ganancia era ligeramente inferior a la mitad de la esperada, esto debido a la suposición respecto a la linealidad en el diseño. También se reemplazó la resistencia de 8.1 k$\Omega$ por un paralelo que permitia obtener este valor, y la resistencia de 30 k$\Omega$ se reemplazó con una de valor nominal 33k$\Omega$. El resto de montajes se lograron con los valores de diseño.
-% USUARIO: Comentario sobre el montaje de emisor comun.
-\vspace{2\baselineskip}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.72\linewidth]{montaje_emisor_degenerado.jpg}
-\caption{Montaje f\'isico del amplificador en configuraci\'on emisor com\'un degenerado.}
-\label{fig:montaje_ecd}
+\subfloat[Emisor com\'un.]{\includegraphics[width=0.42\linewidth]{montaje_emisor_comun.jpg}\label{fig:montaje_ec}}\hfill
+\subfloat[Emisor com\'un degenerado.]{\includegraphics[width=0.42\linewidth]{montaje_emisor_degenerado.jpg}\label{fig:montaje_ecd}}\\[2pt]
+\subfloat[Colector com\'un.]{\includegraphics[width=0.42\linewidth]{montaje_colector_comun.jpg}\label{fig:montaje_cc}}\hfill
+\subfloat[Cascada (EC--CC).]{\includegraphics[width=0.42\linewidth]{montaje_cascada.jpg}\label{fig:montaje_casc}}
+\caption{Montajes f\'isicos sobre protoboard de las cuatro configuraciones implementadas.}
+\label{fig:montaje}
 \end{figure}
 
-% USUARIO: Comentario sobre el montaje de emisor comun degenerado.
-\vspace{2\baselineskip}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.72\linewidth]{montaje_colector_comun.jpg}
-\caption{Montaje f\'isico del amplificador en configuraci\'on colector com\'un.}
-\label{fig:montaje_cc}
-\end{figure}
-
-% USUARIO: Comentario sobre el montaje de colector comun.
-\vspace{2\baselineskip}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\linewidth]{montaje_cascada.jpg}
-\caption{Montaje f\'isico del amplificador en configuraci\'on en cascada (EC--CC).}
-\label{fig:montaje_casc}
-\end{figure}
-
-% USUARIO: Comentario sobre el montaje en cascada.
-\vspace{2\baselineskip}
+% USUARIO: Comentarios sobre los montajes (emisor comun, emisor comun degenerado, colector comun, cascada).
 
 
 La Fig.~\ref{fig:exp_vin_vout} presenta las formas de onda experimentales de entrada ($V_{\mathrm{in}}$, canal CH2) y salida ($V_{\mathrm{out}}$, canal CH1) capturadas en el osciloscopio a una frecuencia de prueba de $f = 10.00\text{ kHz}$ para las cuatro topolog\'ias implementadas en protoboard. En la configuraci\'on de emisor com\'un (Fig.~\ref{fig:exp_ec_tran}), ante una excitaci\'on de $V_{\mathrm{in}} = 44.2\text{ mV}_{pp}$ se registra una salida de $V_{\mathrm{out}} = 196.4\text{ mV}_{pp}$, correspondiente a $|A_v| = 4.44\text{ V/V}$ ($13.0\text{ dB}$) con un desfase de $-152.2^\circ$. Para el emisor com\'un degenerado (Fig.~\ref{fig:exp_ecd_tran}), con $V_{\mathrm{in}} = 49.7\text{ mV}_{pp}$ se obtiene $V_{\mathrm{out}} = 244.6\text{ mV}_{pp}$, alcanzando $|A_v| = 4.93\text{ V/V}$ ($13.8\text{ dB}$) y una inversi\'on de fase pr\'acticamente ideal de $179.2^\circ$. Por su parte, el seguidor de emisor en colector com\'un (Fig.~\ref{fig:exp_cc_tran}) confirma ganancia unitaria sin inversi\'on ($|A_v| = 0.997\text{ V/V}$ o $-0.03\text{ dB}$, con $\Delta\phi = -0.1^\circ$) al registrar $V_{\mathrm{out}} = 198.1\text{ mV}_{pp}$ frente a $V_{\mathrm{in}} = 198.7\text{ mV}_{pp}$. Finalmente, el montaje en cascada (Fig.~\ref{fig:exp_casc_tran}) entrega $V_{\mathrm{out}} = 226.4\text{ mV}_{pp}$ para $V_{\mathrm{in}} = 46.1\text{ mV}_{pp}$, equivalente a $|A_v| = 4.91\text{ V/V}$ ($13.8\text{ dB}$) con un desfase de $-150.2^\circ$.
