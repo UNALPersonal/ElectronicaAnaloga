@@ -585,12 +585,10 @@ La Fig.~\ref{fig:exp_transferencia} muestra las curvas experimentales de transfe
 \label{fig:exp_transferencia}
 \end{figure}
 
-La Tabla~\ref{tab:dc_montaje} resume los puntos de operaci\'on DC ($V_B$, $V_E$, $V_C$, $V_{CE}$ e $I_C$) estimados para cada montaje considerando las tolerancias de las resistencias empleadas. Los resultados confirman que todos los transistores operan firmemente en regi\'on activa directa ($V_{CE} \ge 3.23\text{ V}$), conservando en la cascada los mismos niveles de polarizaci\'on individual de las etapas EC ($Q_1$) y CC ($Q_2$) gracias al aislamiento capacitivo interetapa.
-
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
-\caption{Punto de operaci\'on DC estimado de los montajes (LTspice \texttt{.op} con los componentes empleados; incertidumbre por tolerancia de las resistencias).}
-\label{tab:dc_montaje}
+\caption{Punto de operaci\'on DC de los montajes experimentales (con incertidumbre por tolerancia de las resistencias).}
+\label{tab:punto_q_exp}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lccccc@{}}
 \toprule
@@ -606,6 +604,8 @@ Cascada $Q_2$ (CC, $12\text{ V}$) & $6.86 \pm 0.06$ & $6.18 \pm 0.06$ & $12.00^{
 \end{tabular}%
 }
 \end{table}
+
+La Tabla~\ref{tab:punto_q_exp} presenta los puntos de operaci\'on DC ($V_B$, $V_E$, $V_C$, $V_{CE}$ e $I_C$) correspondientes a los montajes experimentales, considerando los valores reales y las tolerancias de las resistencias implementadas en protoboard. Se verifica que todos los transistores operan en regi\'on activa directa ($V_{CE} \ge 3.23\text{ V}$) y que las etapas de la cascada ($Q_1$ y $Q_2$) conservan los niveles de polarizaci\'on de sus configuraciones individuales.
 
 Con estos valores, los cinco transistores operan en regi\'on activa directa con $V_{CE} \ge 3.1\text{ V}$ en el peor caso. En el emisor com\'un, el aumento de $R_C$ a $20\ \Omega$ reduce $V_C$ a $8.04\text{ V}$ y la disipaci\'on estimada es $P_D = V_{CE} I_C \approx 155\text{ mW}$, por debajo del l\'imite de $625\text{ mW}$ del 2N3904 \cite{onsemi2021}.
 
