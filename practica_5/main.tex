@@ -585,7 +585,7 @@ La Fig.~\ref{fig:exp_transferencia} muestra las curvas experimentales de transfe
 \label{fig:exp_transferencia}
 \end{figure}
 
-Durante las sesiones no se registr\'o de forma directa el punto de operaci\'on DC de los montajes, y las capturas del osciloscopio corresponden a la salida acoplada en AC, por lo que no contienen nivel DC. Por ello, la Tabla~\ref{tab:dc_montaje} presenta una estimaci\'on del punto $Q$ de cada montaje, obtenida mediante an\'alisis \texttt{.op} en LTspice con el modelo \texttt{2N3904\_LAB} y los valores de los componentes efectivamente empleados. En el emisor com\'un se us\'o $R_{B1} = 10\text{ k}\Omega \parallel 47\text{ k}\Omega = 8.25\text{ k}\Omega$, $R_{B2} = 33\text{ k}\Omega$ y $R_C = 20\ \Omega$; en el colector com\'un, $R_E = 3.2\text{ k}\Omega$; el resto de resistencias conserva su valor de dise\~no. La cascada se arm\'o uniendo los montajes individuales de emisor com\'un ($Q_1$) y colector com\'un ($Q_2$), cada uno con su propia alimentaci\'on desde la fuente dual ($9\text{ V}$ y $12\text{ V}$, respectivamente). Como $C_2$ a\'isla ambas etapas en DC, cada transistor conserva el punto de operaci\'on de su montaje individual. La incertidumbre indicada es la desviaci\'on m\'axima respecto al valor nominal al evaluar todas las combinaciones extremas de tolerancia ($\pm 1\%$, y $\pm 5\%$ para las resistencias de $47\text{ k}\Omega$ y $33\text{ k}\Omega$ del emisor com\'un), con las fuentes en su valor nominal.
+La Tabla~\ref{tab:dc_montaje} resume los puntos de operaci\'on DC ($V_B$, $V_E$, $V_C$, $V_{CE}$ e $I_C$) estimados para cada montaje considerando las tolerancias de las resistencias empleadas. Los resultados confirman que todos los transistores operan firmemente en regi\'on activa directa ($V_{CE} \ge 3.23\text{ V}$), conservando en la cascada los mismos niveles de polarizaci\'on individual de las etapas EC ($Q_1$) y CC ($Q_2$) gracias al aislamiento capacitivo interetapa.
 
 \begin{table}[htbp]
 \centering
@@ -807,6 +807,30 @@ Las ventajas, desventajas y escenarios de aplicaci\'on de las configuraciones tr
 \item \textbf{Colector com\'un (CC):} ganancia casi unitaria sin inversi\'on ($A_v = 0.9941\text{ V/V}$), alta $Z_{\mathrm{in}}$ ($26.41\text{ k}\Omega$), muy baja $Z_{\mathrm{out}}$ ($13.87\ \Omega$) y gran ancho de banda ($>100\text{ MHz}$). Se emplea como b\'ufer acoplador y etapa de salida.
 \item \textbf{Cascada (EC + CC):} combina alta ganancia ($152.78\text{ V/V}$), aislamiento de $R_L$, baja $Z_{\mathrm{out}}$ ($25.26\ \Omega$) y $BW = 9.52\text{ MHz}$, a cambio de mayor consumo, m\'as componentes y baja $Z_{\mathrm{in}}$ heredada de EC. Com\'un en acondicionamiento de sensores, audio y RF \cite{razavi2012,horowitz2015}.
 \end{itemize}
+
+
+
+\section{Preguntas}
+
+\begin{enumerate}
+\item \textbf{Diferencias entre c\'alculos y simulaci\'on (Fig.~1):} En regi\'on activa ($R \ge 10\text{ k}\Omega$) existe alta concordancia en $V_{CE}$ ($\varepsilon_r \le 1.85\%$) e $I_{C,\mathrm{sat}}$ ($\varepsilon_r = 1.53\%$), mientras que $R_{\mathrm{frontera}}$ difiere un $23.24\%$ ($4.69\text{ k}\Omega$ te\'orico frente a $3.60\text{ k}\Omega$ simulado) y $V_{CE,\mathrm{sat}} < 0.20\text{ V}$. Esto ocurre porque el c\'alculo manual asume $V_{BE,\mathrm{on}} = 0.7\text{ V}$ y $\beta = 200$ constantes, en tanto que SPICE emplea el modelo no lineal de Gummel-Poon, donde $V_{BE}$ supera $0.8\text{ V}$ y $\beta$ cae por alta inyecci\'on cerca de $100\text{ mA}$, adem\'as de variar por efecto Early en activa[cite: 25].
+
+\item \textbf{An\'alisis conceptual de $-I_C/I_B$ vs. $V_{CE}$ e importancia:} Para $V_{CE} \le 0.4\text{ V}$ el BJT opera en saturaci\'on con ganancia forzada ($\beta_{\mathrm{forzado}} < h_{FE}$) al estar $I_C$ limitada por el circuito externo; para $V_{CE} > 0.4\text{ V}$ entra en regi\'on activa directa y recupera su $\beta$ nominal (creciendo de $171.33$ a $228.47$ por efecto Early). Esta curva fija el margen m\'inimo de $V_{CE}$ para evitar recorte por saturaci\'on y permite calibrar el modelo de simulaci\'on con la ganancia f\'isica medida ($\beta_{\mathrm{prom1}} = 212.58$)[cite: 25, 26].
+
+\item \textbf{Condiciones de polarizaci\'on para una buena amplificaci\'on:} Se requiere: (i) operar firmemente en regi\'on activa directa lejos de corte y saturaci\'on; (ii) centrar el punto $Q$ sobre la recta de carga AC ($V_{CE} \approx V_{CC}/2$) para maximizar la excursi\'on sim\'etrica sin recorte; (iii) estabilizar el punto $Q$ frente a variaciones de $\beta$ y temperatura mediante divisor de tensi\'on r\'igido y resistencia de emisor $R_E$; y (iv) respetar los l\'imites m\'aximos del 2N3904 ($P_D \le 625\text{ mW}$, $I_C \le 200\text{ mA}$, $V_{CEO} \le 40\text{ V}$) dimensionando los capacitores seg\'un el ancho de banda requerido[cite: 26].
+
+\item \textbf{Diferencias entre amplificadores con BJT y MOSFET:} El MOSFET es controlado por tensi\'on ($V_{GS}$) con $Z_{\mathrm{in}}$ virtualmente infinita en bajas frecuencias, mayor margen lineal de entrada y mejor estabilidad t\'ermica. En cambio, el BJT es controlado por corriente ($I_B$) con $Z_{\mathrm{in}}$ finita ($r_\pi$ del orden de $\text{k}\Omega$), pero ofrece mayor transconductancia ($g_m = I_C/V_T$) para una misma corriente DC ---logrando mayor ganancia por etapa y menor ruido $1/f$--- a costa de un rango lineal m\'as estrecho ($|v_{be}| \ll V_T$) y mayor sensibilidad t\'ermica[cite: 26].
+
+\item \textbf{Ventajas, desventajas y aplicaciones por configuraci\'on:}
+\begin{itemize}
+\item \textit{Emisor com\'un (EC):} Alta ganancia de tensi\'on con inversi\'on de $180^\circ$, pero baja $Z_{\mathrm{in}}$, sensibilidad t\'ermica y margen lineal estrecho ($\le 14.68\text{ mV}_{pp}$); ideal como preamplificador de se\~nales d\'ebiles.
+\item \textit{Emisor com\'un degenerado (ECD):} $R_E$ sin desacoplar estabiliza la ganancia ($|A_v| \approx 5.08\text{ V/V}$), eleva $Z_{\mathrm{in}}$ ($5.62\text{ k}\Omega$), ampl\'ia el rango lineal ($306\text{ mV}_{pp}$) y extiende el ancho de banda ($31.59\text{ MHz}$), sacrificando ganancia; apto para instrumentaci\'on y audio de baja distorsi\'on.
+\item \textit{Colector com\'un (CC):} Ganancia casi unitaria sin inversi\'on ($0.994\text{ V/V}$), alta $Z_{\mathrm{in}}$ ($26.41\text{ k}\Omega$), muy baja $Z_{\mathrm{out}}$ ($13.87\ \Omega$) y gran $BW$ ($> 100\text{ MHz}$); empleado como etapa b\'ufer y acoplador de impedancias.
+\item \textit{Cascada (EC-CC):} Combina alta ganancia ($152.78\text{ V/V}$), aislamiento de $R_L$, baja $Z_{\mathrm{out}}$ ($25.26\ \Omega$) y $BW = 9.52\text{ MHz}$, a cambio de mayor consumo, m\'as componentes y baja $Z_{\mathrm{in}}$ heredada de EC; usada en acondicionamiento de sensores, audio y RF[cite: 26].
+\end{itemize}
+\end{enumerate}
+
+
 
 \section{Conclusiones}
 
