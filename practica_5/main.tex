@@ -12,6 +12,7 @@
 \usepackage{url}
 \usepackage{flafter}      % Impide que las figuras salten antes de su seccion
 \usepackage{dblfloatfix}  % Mejora el acomodo de figuras de doble columna
+\usepackage{float}        % Permite fijar la tabla de ganancia en su posicion
 \usepackage[american]{circuitikz}
 \usetikzlibrary{babel}
 
@@ -504,6 +505,10 @@ La Fig.~\ref{fig:casc_sim} presenta la validaci\'on AC y de transferencia de la 
 \label{fig:casc_sim}
 \end{figure}
 
+
+Cabe recalcar que en la Tabla~\ref{tab:ganancia_frec} se comparan los valores experimentales y simulados de la ganancia de voltaje ($|A_v|$)
+
+
 % =========================================================================
 % =========================================================================
 % IV. MONTAJE
@@ -608,7 +613,9 @@ Con estos valores, los cinco transistores operan en regi\'on activa directa con 
 
 La Tabla~\ref{tab:zin_exp} compara la impedancia de entrada ($Z_{\mathrm{in}}$) medida experimentalmente a $10\text{ kHz}$ frente a los valores te\'oricos y simulados. Se observa una alta concordancia en las configuraciones ECD, CC y en cascada (errores $\le 3.45\%$), mientras que en el emisor com\'un el valor experimental ($\approx 304\ \Omega$) concuerda estrechamente con la simulaci\'on ($3.25\%$) debido a que la frecuencia de prueba opera por debajo de $f_L$.
 
-\begin{table}[htbp]
+\vspace{-8pt}
+{\setlength{\abovecaptionskip}{2pt}\setlength{\belowcaptionskip}{0pt}
+\begin{table}[H]
 \centering
 \caption{Comparaci\'on de la impedancia de entrada ($Z_{\mathrm{in}}$) te\'orica, simulada y experimental.}
 \label{tab:zin_exp}
@@ -625,12 +632,13 @@ Cascada & $2.320\text{ k}\Omega$ & $2.373\text{ k}\Omega$ & $\approx 2.4\text{ k
 \end{tabular}%
 }
 \end{table}
-
-
-
+}
+\vspace{-10pt}
 
 La Tabla~\ref{tab:limites_exp} compara los l\'imites m\'aximos de entrada en peque\~na se\~nal determinados experimentalmente frente a los valores te\'oricos y simulados.
-\begin{table}[htbp]
+\vspace{-8pt}
+{\setlength{\abovecaptionskip}{2pt}\setlength{\belowcaptionskip}{0pt}
+\begin{table}[H]
 \centering
 \caption{Comparaci\'on de los l\'imites de peque\~na se\~nal te\'oricos, simulados y experimentales.}
 \label{tab:limites_exp}
@@ -647,9 +655,65 @@ Cascada & $10\text{ mV}_{pp}$ & $\approx 10\text{ mV}_{pp}$ & $20\text{ mV}_{pp}
 \end{tabular}%
 }
 \end{table}
+}
+\vspace{-10pt}
 
 El l\'imite te\'orico calculado ($|v_{be}| \le 5\text{ mV}$) resulta conservador, ya que equivale a una distorsi\'on por segundo arm\'onico cercana al $5\%$. En el laboratorio, dicha deformaci\'on reci\'en se hace apreciable visualmente en la pantalla del osciloscopio al aplicar amplitudes de entrada mayores.
 
+
+
+
+La Tabla~\ref{tab:ganancia_frec} presenta la comparaci\'on entre la ganancia de voltaje ($|A_v|$) experimental y simulada evaluada en puntos logar\'itmicos de frecuencia desde $1\text{ Hz}$ hasta $100\text{ MHz}$. Se observa una estrecha concordancia en la banda de paso para las etapas individuales EC, ECD y CC (con errores m\'inimos de $0.15\%$ a $0.24\%$), mientras que a $100\text{ MHz}$ se evidencia la ca\'ida de ganancia asociada a las capacitancias par\'asitas del montaje y la marcada atenuaci\'on en la etapa en cascada.
+
+\begin{table}[H]
+\centering
+\caption{Comparaci\'on de la ganancia de voltaje ($|A_v|$) experimental y simulada a frecuencias logar\'itmicas.}
+\label{tab:ganancia_frec}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Circuito & Frecuencia & Experimental (V/V) & Simulada (V/V) & Error (\%) \\
+\midrule
+EC & $1\text{ Hz}$ & $0.0106$ & $0.0147$ & $27.9\%$ \\
+ & $100\text{ Hz}$ & $0.1084$ & $0.1156$ & $6.2\%$ \\
+ & $10\text{ kHz}$ & $4.47$ & $5.50$ & $18.8\%$ \\
+ & $1\text{ MHz}$ & $12.23$ & $12.21$ & $0.15\%$ \\
+ & $100\text{ MHz}$ & $2.08$ & $2.02$ & $3.0\%$ \\
+\midrule
+ECD & $1\text{ Hz}$ & $1.051$ & $1.084$ & $3.0\%$ \\
+ & $100\text{ Hz}$ & $4.89$ & $5.08$ & $3.7\%$ \\
+ & $10\text{ kHz}$ & $4.90$ & $5.08$ & $3.6\%$ \\
+ & $1\text{ MHz}$ & $4.76$ & $5.08$ & $6.2\%$ \\
+ & $100\text{ MHz}$ & $0.0776$ & $1.87$ & $95.9\%$ \\
+\midrule
+CC & $1\text{ Hz}$ & $0.4587$ & $0.4534$ & $1.2\%$ \\
+ & $100\text{ Hz}$ & $0.9966$ & $0.9940$ & $0.26\%$ \\
+ & $10\text{ kHz}$ & $0.9966$ & $0.9941$ & $0.24\%$ \\
+ & $1\text{ MHz}$ & $0.9966$ & $0.9941$ & $0.24\%$ \\
+ & $100\text{ MHz}$ & $0.9874$ & $0.9935$ & $0.61\%$ \\
+\midrule
+Cascada & $1\text{ Hz}$ & $0.0057$ & $0.567$ & $99.0\%$ \\
+ & $100\text{ Hz}$ & $0.111$ & $104.4$ & $99.9\%$ \\
+ & $10\text{ kHz}$ & $4.90$ & $152.4$ & $96.8\%$ \\
+ & $1\text{ MHz}$ & $12.16$ & $151.6$ & $92.0\%$ \\
+ & $100\text{ MHz}$ & $2.05$ & $13.95$ & $85.3\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+La Fig.~\ref{fig:exp_bode} presenta los diagramas de Bode de magnitud experimentales contrastados con la simulaci\'on en LTspice para las cuatro configuraciones. Mientras que el emisor com\'un (Fig.~\ref{fig:exp_ec_bode}) y la cascada (Fig.~\ref{fig:exp_casc_bode}) exhiben frecuencias de corte inferior elevadas ($f_L \approx 25.7\text{ kHz}$ y $23.0\text{ kHz}$, respectivamente), el emisor degenerado (Fig.~\ref{fig:exp_ecd_bode}) y el colector com\'un (Fig.~\ref{fig:exp_cc_bode}) extienden su respuesta hacia bajas frecuencias ($f_L \approx 3.3\text{ Hz}$ y $1.8\text{ Hz}$), evidenciando adem\'as el efecto de las capacitancias par\'asitas del montaje en el corte superior ($f_H$).
+
+\begin{figure}[htbp]
+\centering
+\subfloat[Emisor com\'un ($f_L \approx 25.7\text{ kHz}$, $f_H \approx 16.65\text{ MHz}$).]{\includegraphics[width=0.485\linewidth]{EmisorComun_Bode_Lab.png}\label{fig:exp_ec_bode}}\hfill
+\subfloat[Emisor degenerado ($f_L \approx 3.3\text{ Hz}$, $f_H \approx 4.19\text{ MHz}$).]{\includegraphics[width=0.485\linewidth]{EmisorDegenerado_Bode_Lab.png}\label{fig:exp_ecd_bode}}\\[2pt]
+\subfloat[Colector com\'un ($f_L \approx 1.8\text{ Hz}$, $f_H > 100\text{ MHz}$).]{\includegraphics[width=0.485\linewidth]{ColectorComun_Bode_Lab.png}\label{fig:exp_cc_bode}}\hfill
+\subfloat[Cascada ($f_L \approx 23.0\text{ kHz}$, $f_H \approx 16.64\text{ MHz}$).]{\includegraphics[width=0.485\linewidth]{Cascada_Bode_Lab.png}\label{fig:exp_casc_bode}}
+\caption{Diagramas de Bode de magnitud experimentales contrastados con la simulaci\'on para cada configuraci\'on.}
+\label{fig:exp_bode}
+\end{figure}
 
 
 
