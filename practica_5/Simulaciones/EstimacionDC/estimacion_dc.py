@@ -48,12 +48,13 @@ MONTAJES = {
     # Colector comun: RE montada de 3.2 kohm.
     "CC": dict(vcc=12.0, con_rc=False, R=dict(
         RB1=[(47e3, 0.01)], RB2=[(68e3, 0.01)], RE=[(3.2e3, 0.0)])),
-    "CASC_Q1": dict(vcc=12.0, con_rc=True, R=dict(
-        RB1=[(39e3, 0.01)], RB2=[(10e3, 0.01)],
-        RC=[(2.7e3, 0.01)], RE=[(1e3, 0.01)])),
-    "CASC_Q2": dict(vcc=12.0, con_rc=False, R=dict(
-        RB1=[(47e3, 0.01)], RB2=[(68e3, 0.01)], RE=[(3.3e3, 0.01)])),
 }
+
+# Cascada montada: etapa EC (Q1) = montaje EC individual alimentado a 9 V y
+# etapa CC (Q2) = montaje CC individual alimentado a 12 V (fuente dual).
+# C2 aisla ambas etapas en DC, por lo que cada una conserva su punto de operacion.
+MONTAJES["CASC_Q1"] = dict(MONTAJES["EC"])
+MONTAJES["CASC_Q2"] = dict(MONTAJES["CC"])
 
 
 def netlist(nombre, r, vcc, con_rc):
