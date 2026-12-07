@@ -66,7 +66,7 @@ dmontesr@unal.edu.co}
 \maketitle
 
 \begin{abstract}
-Se presenta el dise\~no anal\'itico y la validaci\'on por simulaci\'on en LTspice correspondientes a la Pr\'actica 5 de Electr\'onica An\'aloga I sobre el transistor BJT 2N3904. Inicialmente se caracteriza la ganancia de corriente directa $\beta$ y las regiones de operaci\'on integrando resultados simulados y mediciones previas de dos ejemplares ($\beta_{\mathrm{prom1}} = 212.58$ y $\beta_{\mathrm{prom2}} = 246.13$). Posteriormente se dise\~nan y validan en DC (\texttt{.op}) y AC las configuraciones de emisor com\'un degenerado, colector com\'un y amplificador en cascada (EC--CC) con $V_{CC} = 12\text{ V}$ y $R_L = 10\text{ k}\Omega$.
+Se presenta el dise\~no anal\'itico y la validaci\'on por simulaci\'on en LTspice correspondientes a la Pr\'actica 5 de Electr\'onica An\'aloga I sobre el transistor BJT 2N3904. Inicialmente se caracteriza la ganancia de corriente directa $\beta$ y las regiones de operaci\'on integrando resultados simulados y mediciones previas de dos ejemplares ($\beta_{\mathrm{prom1}} = 212.58$ y $\beta_{\mathrm{prom2}} = 246.13$). Posteriormente se dise\~nan y validan en DC (\texttt{.op}) y AC las configuraciones de emisor com\'un, emisor com\'un degenerado, colector com\'un y amplificador en cascada (EC--CC) con $V_{CC} = 12\text{ V}$ y $R_L = 10\text{ k}\Omega$.
 % USUARIO (EC): Al integrar la etapa de emisor comun individual, incluirla en la frase anterior y reportar su ganancia y error relativo.
 El emisor com\'un degenerado verifica $|A_v| = 5.08\text{ V/V}$ ($14.12\text{ dB}$), $|Z_{\mathrm{in}}| = 5.62\text{ k}\Omega$ y $BW = 31.59\text{ MHz}$; el seguidor de emisor confirma $A_v = 0.9941\text{ V/V}$, $|Z_{\mathrm{in}}| = 26.41\text{ k}\Omega$ ($\varepsilon_r \le 0.01\%$) y $BW > 100\text{ MHz}$; y la cascada alcanza $152.78\text{ V/V}$ ($43.68\text{ dB}$), $|Z_{\mathrm{in}}| = 2.37\text{ k}\Omega$ y $BW = 9.52\text{ MHz}$, con errores relativos inferiores al $4.4\%$ en DC y al $4.2\%$ en AC frente al modelo te\'orico.
 \end{abstract}
@@ -395,7 +395,7 @@ Evaluando \eqref{eq:fl_casc} resulta $f_{L,\mathrm{dom}} = 104.9\text{ Hz}$. Com
 Etapa & $I_C$ (mA) & $V_{CE}$ (V) & $|A_v|$ (V/V) & $Z_{\mathrm{in}}$ (k$\Omega$) & $Z_{\mathrm{out}}$ ($\Omega$) & $V_{\mathrm{in,lin}}$ \\
 \midrule
 EC & $48.893$ & $3.62$ & $12.80$ & $0.107$ & $5.00$ & $\le 14.68\text{ mV}_{pp}$ \\
-ECD & $1.633$ & $5.839$ & $5.08$ & $5.62$ & $3.300$ & $< 306\text{ mV}_{pp}$ \\
+ECD & $1.633$ & $5.839$ & $5.08$ & $5.62$ & $3300$ & $< 306\text{ mV}_{pp}$ \\
 CC & $1.856$ & $5.847$ & $0.994$ & $26.41$ & $13.87$ & $\le 1.79\text{ V}_{pp}^{a}$ \\
 Cascada & $1.678/1.856$ & $5.783/5.847$ & $151.87$ & $2.32$ & $25.26$ & $\le 10\text{ mV}_{pp}$ \\
 \bottomrule
@@ -576,7 +576,7 @@ Cascada $Q_2$ (CC, $12\text{ V}$) & $6.86 \pm 0.06$ & $6.18 \pm 0.06$ & $12.00^{
 }
 \end{table}
 
-La Tabla~\ref{tab:punto_q_exp} presenta los puntos de operaci\'on DC ($V_B$, $V_E$, $V_C$, $V_{CE}$ e $I_C$) correspondientes a los montajes experimentales, considerando los valores reales y las tolerancias de las resistencias implementadas en protoboard. Se verifica que todos los transistores operan en regi\'on activa directa ($V_{CE} \ge 3.23\text{ V}$) y que las etapas de la cascada ($Q_1$ y $Q_2$) conservan los niveles de polarizaci\'on de sus configuraciones individuales.
+La Tabla~\ref{tab:punto_q_exp} presenta los puntos de operaci\'on DC ($V_B$, $V_E$, $V_C$, $V_{CE}$ e $I_C$) correspondientes a los montajes experimentales.
 
 Con estos valores, los cinco transistores operan en regi\'on activa directa con $V_{CE} \ge 3.1\text{ V}$ en el peor caso. En el emisor com\'un, el aumento de $R_C$ a $20\ \Omega$ reduce $V_C$ a $8.04\text{ V}$ y la disipaci\'on estimada es $P_D = V_{CE} I_C \approx 155\text{ mW}$, por debajo del l\'imite de $625\text{ mW}$ del 2N3904 \cite{onsemi2021}.
 
@@ -618,7 +618,7 @@ La Tabla~\ref{tab:limites_exp} compara los l\'imites m\'aximos de entrada en peq
 \toprule
 Circuito & Calc. & Sim. & Experimental & Error vs. calc. & Error vs. sim. \\
 \midrule
-EC & $14.68\text{ mV}_{pp}$ & $11.59\text{ mV}_{pp}$ & $60\text{ mV}_{pp}$ & $309\%$ & $21\%$ \\
+EC & $14.68\text{ mV}_{pp}$ & $11.59\text{ mV}_{pp}$ & $60\text{ mV}_{pp}$ & $309\%$ & $418\%$ \\
 ECD & $306\text{ mV}_{pp}$ & $306\text{ mV}_{pp}$ & $400\text{ mV}_{pp}$ & $31\%$ & $31\%$ \\
 CC & $1.79\text{ V}_{pp}$ & $1.79\text{ V}_{pp}$ & $2.0\text{ V}_{pp}$ & $12\%$ & $12\%$ \\
 Cascada & $10\text{ mV}_{pp}$ & $\approx 10\text{ mV}_{pp}$ & $20\text{ mV}_{pp}$ & $100\%$ & $100\%$ \\
@@ -783,7 +783,7 @@ Para que una polarizaci\'on garantice buena amplificaci\'on deben cumplirse cuat
 \item \textit{Emisor com\'un (EC):} Alta ganancia de tensi\'on con inversi\'on de $180^\circ$, pero baja $Z_{\mathrm{in}}$, sensibilidad t\'ermica y margen lineal estrecho ($\le 14.68\text{ mV}_{pp}$); ideal como preamplificador de se\~nales d\'ebiles.
 \item \textit{Emisor com\'un degenerado (ECD):} $R_E$ sin desacoplar estabiliza la ganancia ($|A_v| \approx 5.08\text{ V/V}$), eleva $Z_{\mathrm{in}}$ ($5.62\text{ k}\Omega$), ampl\'ia el rango lineal ($306\text{ mV}_{pp}$) y extiende el ancho de banda ($31.59\text{ MHz}$), sacrificando ganancia; apto para instrumentaci\'on y audio de baja distorsi\'on.
 \item \textit{Colector com\'un (CC):} Ganancia casi unitaria sin inversi\'on ($0.994\text{ V/V}$), alta $Z_{\mathrm{in}}$ ($26.41\text{ k}\Omega$), muy baja $Z_{\mathrm{out}}$ ($13.87\ \Omega$) y gran $BW$ ($> 100\text{ MHz}$); empleado como etapa b\'ufer y acoplador de impedancias.
-\item \textit{Cascada (EC-CC):} Combina alta ganancia ($152.78\text{ V/V}$), aislamiento de $R_L$, baja $Z_{\mathrm{out}}$ ($25.26\ \Omega$) y $BW = 9.52\text{ MHz}$, a cambio de mayor consumo, m\'as componentes y baja $Z_{\mathrm{in}}$ heredada de EC; usada en acondicionamiento de sensores, audio y RF[cite: 26].
+\item \textit{Cascada (EC-CC):} Combina alta ganancia ($152.78\text{ V/V}$), aislamiento de $R_L$, baja $Z_{\mathrm{out}}$ ($25.26\ \Omega$) y $BW = 9.52\text{ MHz}$, a cambio de mayor consumo, m\'as componentes y baja $Z_{\mathrm{in}}$ heredada de EC; usada en acondicionamiento de sensores y audio.
 \end{itemize}
 \end{enumerate}
 
