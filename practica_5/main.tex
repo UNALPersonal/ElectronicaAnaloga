@@ -580,7 +580,7 @@ La Fig.~\ref{fig:exp_transferencia} muestra las curvas experimentales de transfe
 \label{fig:exp_transferencia}
 \end{figure}
 
-Durante las sesiones no se registr\'o de forma directa el punto de operaci\'on DC de los montajes, y las capturas del osciloscopio corresponden a la salida acoplada en AC, por lo que no contienen nivel DC. Por ello, la Tabla~\ref{tab:dc_montaje} presenta una estimaci\'on del punto $Q$ de cada montaje, obtenida mediante an\'alisis \texttt{.op} en LTspice con el modelo \texttt{2N3904\_LAB} y los valores de los componentes efectivamente empleados. En el emisor com\'un se us\'o $R_{B1} = 10\text{ k}\Omega \parallel 47\text{ k}\Omega = 8.25\text{ k}\Omega$, $R_{B2} = 33\text{ k}\Omega$ y $R_C = 20\ \Omega$; en el colector com\'un, $R_E = 3.2\text{ k}\Omega$; el resto de resistencias conserva su valor de dise\~no. La incertidumbre indicada es la desviaci\'on m\'axima respecto al valor nominal al evaluar todas las combinaciones extremas de tolerancia ($\pm 1\%$, y $\pm 5\%$ para las resistencias de $47\text{ k}\Omega$ y $33\text{ k}\Omega$ del emisor com\'un), con las fuentes en su valor nominal.
+Durante las sesiones no se registr\'o de forma directa el punto de operaci\'on DC de los montajes, y las capturas del osciloscopio corresponden a la salida acoplada en AC, por lo que no contienen nivel DC. Por ello, la Tabla~\ref{tab:dc_montaje} presenta una estimaci\'on del punto $Q$ de cada montaje, obtenida mediante an\'alisis \texttt{.op} en LTspice con el modelo \texttt{2N3904\_LAB} y los valores de los componentes efectivamente empleados. En el emisor com\'un se us\'o $R_{B1} = 10\text{ k}\Omega \parallel 47\text{ k}\Omega = 8.25\text{ k}\Omega$, $R_{B2} = 33\text{ k}\Omega$ y $R_C = 20\ \Omega$; en el colector com\'un, $R_E = 3.2\text{ k}\Omega$; el resto de resistencias conserva su valor de dise\~no. La cascada se arm\'o uniendo los montajes individuales de emisor com\'un ($Q_1$) y colector com\'un ($Q_2$), cada uno con su propia alimentaci\'on desde la fuente dual ($9\text{ V}$ y $12\text{ V}$, respectivamente). Como $C_2$ a\'isla ambas etapas en DC, cada transistor conserva el punto de operaci\'on de su montaje individual. La incertidumbre indicada es la desviaci\'on m\'axima respecto al valor nominal al evaluar todas las combinaciones extremas de tolerancia ($\pm 1\%$, y $\pm 5\%$ para las resistencias de $47\text{ k}\Omega$ y $33\text{ k}\Omega$ del emisor com\'un), con las fuentes en su valor nominal.
 
 \begin{table}[htbp]
 \centering
@@ -594,8 +594,8 @@ Montaje & $V_B$ (V) & $V_E$ (V) & $V_C$ (V) & $V_{CE}$ (V) & $I_C$ (mA) \\
 EC & $5.58 \pm 0.09$ & $4.81 \pm 0.09$ & $8.04 \pm 0.03$ & $3.23 \pm 0.10$ & $47.9 \pm 1.1$ \\
 ECD & $1.47 \pm 0.03$ & $0.80 \pm 0.02$ & $6.39 \pm 0.28$ & $5.58 \pm 0.30$ & $1.70 \pm 0.07$ \\
 CC & $6.86 \pm 0.06$ & $6.18 \pm 0.06$ & $12.00^{\mathrm{a}}$ & $5.82 \pm 0.06$ & $1.92 \pm 0.02$ \\
-Cascada $Q_1$ & $2.39 \pm 0.04$ & $1.72 \pm 0.04$ & $7.38 \pm 0.19$ & $5.66 \pm 0.23$ & $1.71 \pm 0.05$ \\
-Cascada $Q_2$ & $6.86 \pm 0.06$ & $6.19 \pm 0.06$ & $12.00^{\mathrm{a}}$ & $5.81 \pm 0.06$ & $1.87 \pm 0.04$ \\
+Cascada $Q_1$ (EC, $9\text{ V}$) & $5.58 \pm 0.09$ & $4.81 \pm 0.09$ & $8.04 \pm 0.03$ & $3.23 \pm 0.10$ & $47.9 \pm 1.1$ \\
+Cascada $Q_2$ (CC, $12\text{ V}$) & $6.86 \pm 0.06$ & $6.18 \pm 0.06$ & $12.00^{\mathrm{a}}$ & $5.82 \pm 0.06$ & $1.92 \pm 0.02$ \\
 \bottomrule
 \multicolumn{6}{@{}l}{\footnotesize $^{\mathrm{a}}$Colector conectado directamente a $V_{CC}$.}
 \end{tabular}%
