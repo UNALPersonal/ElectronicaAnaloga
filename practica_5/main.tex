@@ -606,6 +606,52 @@ Con estos valores, los cinco transistores operan en regi\'on activa directa con 
 
 
 
+La Tabla~\ref{tab:zin_exp} compara la impedancia de entrada ($Z_{\mathrm{in}}$) medida experimentalmente a $10\text{ kHz}$ frente a los valores te\'oricos y simulados. Se observa una alta concordancia en las configuraciones ECD, CC y en cascada (errores $\le 3.45\%$), mientras que en el emisor com\'un el valor experimental ($\approx 304\ \Omega$) concuerda estrechamente con la simulaci\'on ($3.25\%$) debido a que la frecuencia de prueba opera por debajo de $f_L$.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaci\'on de la impedancia de entrada ($Z_{\mathrm{in}}$) te\'orica, simulada y experimental.}
+\label{tab:zin_exp}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Circuito & Calc. & Sim. & Experimental & Error exp. vs. calc. & Error exp. vs. sim. \\
+\midrule
+EC & $106.9\ \Omega$ & $314.2\ \Omega$ & $\approx 304\ \Omega$ & $184.38\%$ & $3.25\%$ \\
+ECD & $5.62\text{ k}\Omega$ & $5.62\text{ k}\Omega$ & $\approx 5.5\text{ k}\Omega$ & $2.14\%$ & $2.14\%$ \\
+CC & $26.41\text{ k}\Omega$ & $26.41\text{ k}\Omega$ & $\approx 26\text{ k}\Omega$ & $1.55\%$ & $1.55\%$ \\
+Cascada & $2.320\text{ k}\Omega$ & $2.373\text{ k}\Omega$ & $\approx 2.4\text{ k}\Omega$ & $3.45\%$ & $1.14\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+
+
+La Tabla~\ref{tab:limites_exp} compara los l\'imites m\'aximos de entrada en peque\~na se\~nal determinados experimentalmente frente a los valores te\'oricos y simulados.
+\begin{table}[htbp]
+\centering
+\caption{Comparaci\'on de los l\'imites de peque\~na se\~nal te\'oricos, simulados y experimentales.}
+\label{tab:limites_exp}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Circuito & Calc. & Sim. & Experimental & Error vs. calc. & Error vs. sim. \\
+\midrule
+EC & $14.68\text{ mV}_{pp}$ & $11.59\text{ mV}_{pp}$ & $60\text{ mV}_{pp}$ & $309\%$ & $21\%$ \\
+ECD & $306\text{ mV}_{pp}$ & $306\text{ mV}_{pp}$ & $400\text{ mV}_{pp}$ & $31\%$ & $31\%$ \\
+CC & $1.79\text{ V}_{pp}$ & $1.79\text{ V}_{pp}$ & $2.0\text{ V}_{pp}$ & $12\%$ & $12\%$ \\
+Cascada & $10\text{ mV}_{pp}$ & $\approx 10\text{ mV}_{pp}$ & $20\text{ mV}_{pp}$ & $100\%$ & $100\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+El l\'imite te\'orico calculado ($|v_{be}| \le 5\text{ mV}$) resulta conservador, ya que equivale a una distorsi\'on por segundo arm\'onico cercana al $5\%$. En el laboratorio, dicha deformaci\'on reci\'en se hace apreciable visualmente en la pantalla del osciloscopio al aplicar amplitudes de entrada mayores.
+
+
+
 
 
 \section{An\'alisis de resultados}
